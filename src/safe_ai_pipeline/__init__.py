@@ -12,15 +12,74 @@ Lệnh:
   compare           so sánh prompt v0.1 (before) với v1.0 (after) trên cùng đầu vào
   check FILE        kiểm một tệp đầu ra của model theo JSON Schema
   prompts           liệt kê Prompt Library
-  models            liệt kê model mặc định và provider trong llm_config.toml
+  models            xem cấu hình LLM API và kiểm model có trên API không
 
-Model lấy từ llm_config.toml. Thêm --mock để chạy offline bằng model giả, không cần key.
-Nếu chưa cấu hình LLM API (chưa có key), demo/run/compare tự chạy bằng model giả và báo rõ.
+LLM API: mọi nhà cung cấp hỗ trợ chuẩn OpenAI Chat Completions. Đặt LLM_BASE_URL, LLM_API_KEY,
+LLM_MODELS (ít nhất 2 model-id) trong .env (mẫu: .env.example) hoặc làm biến môi trường.
+Chưa cấu hình thì demo/run/compare tự chạy bằng model giả (offline) và báo rõ; --mock để chủ động chạy offline.
 Tùy chọn của từng lệnh: safe-ai-pipeline <lệnh> -h
 Ví dụ:
   safe-ai-pipeline demo --mock
   safe-ai-pipeline run debug samples/requests/debug_discount_redacted.txt
 """
+
+
+SETUP_HINT = "Để dùng LLM API: cp .env.example .env rồi điền LLM_BASE_URL, LLM_API_KEY, LLM_MODELS."
+
+
+def config_problems(api, models: list[str]) -> list[str]:
+    problems = api.check_models(models or ["model-id"])  # chưa có model vẫn kiểm LLM API mặc định
+    if len(set(models)) < 2:
+        problems.append("LLM_MODELS cần ít nhất 2 model-id khác nhau")
+    return problems
+
+
+def _is_mock(model: str) -> bool:
+    return model.startswith("mock:")
+
+
+def show_models(api, list_all: bool = False) -> int:
+    """In cấu hình LLM API (không in key) và kiểm từng model có trong danh sách /models của API không."""
+    models = api.default_models()
+    source = api.models_source()
+    print("Model: " + (", ".join(models) or "(chưa đặt LLM_MODELS)") + (f"  (lấy từ {source})" if source else ""))
+    try:
+        eps = api.endpoints()
+        groups: dict[str, list[str]] = {"": []} | {name: [] for name in eps if name}
+        for m in models:
+            if not _is_mock(m):
+                name, _, model_id = api.resolve(m)
+                groups[name].append(model_id)
+    except RuntimeError as e:
+        print(f"Lỗi cấu hình: {e}")
+        return 1
+    for name, ids in groups.items():
+        cfg = eps[name]
+        title = "LLM API mặc định" if not name else f"Provider {name}"
+        if not cfg.get("base_url"):
+            print(f"{title}: chưa đặt {'LLM_BASE_URL' if not name else 'base_url'}")
+            continue
+        try:
+            key_state = "có key" if api.resolve_key(cfg.get("api_key", "")) else "không dùng key"
+        except RuntimeError as e:
+            print(f"{title}: {cfg['base_url']}, lỗi key: {e}")
+            continue
+        print(f"{title}: {api.base_url(cfg)}, {key_state}")
+        try:
+            remote = api.list_models(cfg)
+        except RuntimeError as e:
+            print(f"  không lấy được danh sách model của API ({e})")
+            continue
+        for model_id in ids:
+            print(f"  {model_id}: " + ("có trên API" if model_id in remote else "không thấy trong danh sách /models của API"))
+        if list_all:
+            print("  API có " + str(len(remote)) + " model: " + ", ".join(remote))
+    problems = config_problems(api, models)
+    for p in problems:
+        print(f"Lỗi: {p}")
+    if problems:
+        print(SETUP_HINT)
+    return 1 if problems else 0
 
 
 def _models(value: str) -> list[str]:
@@ -29,9 +88,10 @@ def _models(value: str) -> list[str]:
 
 def _shown_path(path) -> str:
     try:
-        return os.path.relpath(path)
+        rel = os.path.relpath(path)
     except ValueError:  # Windows: khác ổ đĩa với thư mục hiện tại
         return str(path)
+    return str(path) if rel.startswith("..") else rel
 
 
 def _json_cell(v: dict) -> str:
@@ -96,15 +156,15 @@ def build_parser() -> argparse.ArgumentParser:
     p_cmp = sub.add_parser("compare", help="so sánh prompt v0.1 và v1.0")
     for p in (p_demo, p_run, p_cmp):
         p.add_argument("--mock", action="store_true", help="dùng model giả, chạy offline, không cần key")
-        p.add_argument("--models", type=_models, help="thay model mặc định, ví dụ groq:a,groq:b")
+        p.add_argument("--models", type=_models, help="thay LLM_MODELS cho lần chạy này, ví dụ model-a,model-b")
         p.add_argument("--reports-dir", help="nơi ghi báo cáo; mặc định reports/ (với --mock là reports/mock/)")
     for p in (p_demo, p_run):
         p.add_argument("--max-retries", type=int, default=1, help="số lần gọi lại khi đầu ra sai schema (mặc định 1)")
     p_check = sub.add_parser("check", help="kiểm một tệp đầu ra theo JSON Schema")
     p_check.add_argument("file")
     sub.add_parser("prompts", help="liệt kê Prompt Library")
-    p_models = sub.add_parser("models", help="liệt kê model trong llm_config.toml")
-    p_models.add_argument("--remote", metavar="PROVIDER", help="hỏi API của provider danh sách model-id")
+    p_models = sub.add_parser("models", help="xem cấu hình LLM API và kiểm model có trên API không")
+    p_models.add_argument("--all", action="store_true", help="in mọi model-id mà API cung cấp")
     return parser
 
 
@@ -126,40 +186,20 @@ def main(argv: list[str] | None = None) -> int:
             print(f"{e['template_id']:<9} v{e['version']:<4} {e['stage']:<6} {e['file']:<20} {e['note']}")
         return 0
     if args.cmd == "models":
-        if args.remote:
-            providers = api.load_providers()
-            if args.remote not in providers:
-                parser.error(f"provider '{args.remote}' chưa khai báo trong {api.config_path().name}")
-            for model_id in api.list_models(providers[args.remote]):
-                print(f"{args.remote}:{model_id}")
-            return 0
-        print(f"Cấu hình: {api.config_path().name}")
-        print("Model mặc định: " + (", ".join(api.default_models()) or "(chưa có)"))
-        for name, cfg in api.load_providers().items():
-            print(f"Provider {name}: {cfg.get('base_url')}")
-        problems = api.check_models(api.default_models())
-        for p in problems:
-            print(f"Lỗi: {p}")
-        return 1 if problems else 0
+        return show_models(api, args.all)
     if args.cmd == "check":
         vr = validate_output(pipeline.resolve(args.file).read_text(encoding="utf-8"))
         print("Hợp lệ theo schema." if vr.ok else "Không hợp lệ:\n" + "\n".join(f"  {e}" for e in vr.errors))
         return 0 if vr.ok else 1
 
     models = pipeline.MOCK_MODELS if args.mock else (args.models or api.default_models())
-    if not args.mock and not args.models and (len(set(models)) < 2 or api.check_models(models)):
-        reason = "; ".join(api.check_models(models)) or "chưa khai báo đủ 2 model"
-        print(f"Chưa cấu hình LLM API ({reason}).\n"
-              "Chạy bằng model giả (offline). Để dùng LLM API: tạo llm_config.toml từ llm_config.example.toml "
-              "và đặt key trong .env.", file=sys.stderr)
-        models = pipeline.MOCK_MODELS
-    if len(set(models)) < 2:
-        parser.error(f"cần ít nhất 2 model khác nhau; khai báo 'models' trong {api.config_path().name} "
-                     "hoặc chạy với --mock")
-    problems = api.check_models(models)
+    problems = [] if args.mock else config_problems(api, models)
+    if problems and not args.models:
+        print(f"Chưa cấu hình LLM API ({'; '.join(problems)}).\n"
+              f"Chạy bằng model giả (offline). {SETUP_HINT}", file=sys.stderr)
+        models, problems = pipeline.MOCK_MODELS, []
     if problems:
-        parser.error("chưa cấu hình được LLM API:\n  " + "\n  ".join(problems)
-                     + "\nTạo llm_config.toml từ llm_config.example.toml, đặt key trong .env, hoặc chạy với --mock.")
+        parser.error("chưa cấu hình được LLM API:\n  " + "\n  ".join(problems) + f"\n{SETUP_HINT} Hoặc chạy với --mock.")
     reports_dir = args.reports_dir or str(REPORTS_DIR / "mock" if all(map(is_mock, models)) else REPORTS_DIR)
     print("Model: " + ", ".join(models))
 

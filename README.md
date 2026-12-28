@@ -18,14 +18,19 @@ uv run safe-ai-pipeline demo     # chạy 4 tình huống mẫu và sinh báo c�
 
 Chưa cấu hình LLM API thì `demo` tự chạy bằng model giả (offline) và in thông báo; báo cáo khi đó ghi vào `reports/mock/` để không ghi đè bằng chứng trong `reports/`.
 
-Để gọi LLM API:
+Để gọi LLM API thật, dùng nhà cung cấp và model nào cũng được, miễn API hỗ trợ chuẩn OpenAI Chat Completions:
 
 ```bash
-cp llm_config.example.toml llm_config.toml     # llm_config.toml nằm trong .gitignore
-echo 'GROQ_API=<key của bạn>' >> .env           # .env nằm trong .gitignore
-uv run safe-ai-pipeline models                 # kiểm cấu hình và key
-uv run safe-ai-pipeline demo                   # chạy bằng các model trong llm_config.toml
+cp .env.example .env               # .env nằm trong .gitignore, key không bị commit
+# điền 3 dòng trong .env:
+#   LLM_BASE_URL=https://<host>/v1   địa chỉ API của nhà cung cấp
+#   LLM_API_KEY=<key>                bỏ trống nếu server không cần key
+#   LLM_MODELS=<model-1>,<model-2>   ít nhất 2 model-id để so sánh
+uv run safe-ai-pipeline models     # kiểm kết nối, key, và model có trên API không
+uv run safe-ai-pipeline demo       # chạy bằng các model trong LLM_MODELS
 ```
+
+Không muốn tạo tệp thì đặt 3 biến trên làm biến môi trường, ví dụ `LLM_BASE_URL=... LLM_API_KEY=... LLM_MODELS=a,b uv run safe-ai-pipeline demo`. Chi tiết và cách so sánh model của nhiều nhà cung cấp: mục 5.2.
 
 Kịch bản demo 3-5 phút: [docs/demo.md](docs/demo.md). Backlog: [docs/backlog.md](docs/backlog.md). Nhật ký review chéo: [docs/peer_review.md](docs/peer_review.md).
 
@@ -40,9 +45,9 @@ Kịch bản demo 3-5 phút: [docs/demo.md](docs/demo.md). Backlog: [docs/backlo
 | `safe-ai-pipeline compare` | Chạy prompt v0.1 (before) và v1.0 (after) trên cùng đầu vào, không retry; sinh `prompt_before_after` |
 | `safe-ai-pipeline check FILE` | Kiểm một tệp đầu ra của model theo JSON Schema |
 | `safe-ai-pipeline prompts` | Liệt kê Prompt Library |
-| `safe-ai-pipeline models` | Xem model mặc định, provider, và báo lỗi nếu thiếu key; `models --remote groq` hỏi API danh sách model-id |
+| `safe-ai-pipeline models` | Xem cấu hình LLM API (không in key), kiểm kết nối và từng model có trên API không; `models --all` in mọi model-id mà API có |
 
-Tùy chọn của `demo`, `run`, `compare`: `--mock` (model giả, offline), `--models a,b` (thay model mặc định), `--reports-dir DIR`; `demo` và `run` có thêm `--max-retries N` (mặc định 1). Xem chi tiết: `safe-ai-pipeline <lệnh> -h`.
+Tùy chọn của `demo`, `run`, `compare`: `--mock` (model giả, offline), `--models a,b` (thay `LLM_MODELS` cho lần chạy đó), `--reports-dir DIR`; `demo` và `run` có thêm `--max-retries N` (mặc định 1). Xem chi tiết: `safe-ai-pipeline <lệnh> -h`.
 
 Mỗi yêu cầu được in theo bước:
 
@@ -110,10 +115,24 @@ Developer Request (CLI: generate / debug / review)
 ### 5.2. Model Runner và cấu hình LLM API (`runner`)
 
 - `run_models(prompt, models)` gọi song song cùng một prompt trên các model (tối thiểu 2 model khác nhau). Model lỗi được ghi vào `error`, model khác vẫn chạy.
-- Tên model có dạng `<provider>:<model-id>`. Provider khai báo trong `llm_config.toml`, chuẩn OpenAI-compatible chat completions (`POST <base_url>/chat/completions`), nên dùng được cho LLM API trên cloud hoặc server LLM chạy local. `mock:<tên>` là model giả đọc câu trả lời có sẵn trong `samples/mock_models.json`.
-- Danh sách model mặc định nằm ở khóa `models` của `llm_config.toml`. Bản mẫu dùng 3 model của Groq: `openai/gpt-oss-120b`, `openai/gpt-oss-20b`, `qwen/qwen3.8-27b`.
-- `api_key` ghi key trực tiếp hoặc `"${GROQ_API}"` để lấy từ biến môi trường; pipeline tự nạp `.env` ở gốc repo, không ghi đè biến đã có. Trước khi chạy, CLI kiểm provider và key, thiếu thì báo rõ.
-- Lỗi 429 và 5xx được chờ theo `Retry-After` rồi gọi lại tối đa 4 lần. Thông báo lỗi không chứa key và mã tài khoản (`org_...`).
+- Pipeline không gắn với nhà cung cấp nào. Mọi API hỗ trợ chuẩn OpenAI Chat Completions (`POST <LLM_BASE_URL>/chat/completions`, key gửi qua `Authorization: Bearer`) đều dùng được, trên cloud hay server tự dựng.
+- Cấu hình, theo thứ tự ưu tiên: tùy chọn `--models` > biến môi trường > `.env` ở gốc repo > `llm_config.toml` (tùy chọn).
+
+| Biến | Ý nghĩa |
+| :--- | :--- |
+| `LLM_BASE_URL` | Địa chỉ API, thường kết thúc bằng `/v1`; ghi kèm `/chat/completions` cũng được |
+| `LLM_API_KEY` | Key; bỏ trống nếu server không cần. Ghi `${TÊN_BIẾN}` để lấy từ một biến môi trường có sẵn |
+| `LLM_MODELS` | Ít nhất 2 model-id, cách nhau bằng dấu phẩy. Ghi đúng model-id của nhà cung cấp; `models --all` liệt kê các id có sẵn |
+| `LLM_MAX_TOKENS`, `LLM_TEMPERATURE`, `LLM_TIMEOUT_S` | Tùy chọn; mặc định 4096, 0 và 120 giây. `LLM_TEMPERATURE=none` để không gửi tham số này |
+
+- Khác biệt giữa các API được xử lý tự động:
+  - API đòi `max_completion_tokens` thay cho `max_tokens`, hoặc model không nhận `temperature`: pipeline đổi tham số, gọi lại, và nhớ cho các lần sau.
+  - Nội dung trả về dạng danh sách các phần văn bản cũng đọc được.
+  - Lỗi 429 và 5xx được chờ theo `Retry-After` rồi gọi lại tối đa 4 lần.
+  - Đầu ra bị cắt vì hết `max_tokens` được ghi là lỗi model, không tính là lỗi JSON.
+- Thông báo lỗi ghi vào audit không chứa key và mã tài khoản (`org_...`).
+- So sánh model của nhiều nhà cung cấp: chép `llm_config.example.toml` thành `llm_config.toml`, khai báo thêm `[providers.<tên>]` (gồm `base_url`, `api_key`, và `headers` nếu cần), rồi ghi model của provider đó là `<tên>:<model-id>`. Ví dụ: `LLM_MODELS=model-a,second:model-b`. Model-id có dấu `:` vẫn dùng được, vì tiền tố chỉ được hiểu là provider khi trùng tên đã khai báo.
+- `mock:<tên>` là model giả, đọc câu trả lời có sẵn trong `samples/mock_models.json`; dùng cho test và khi chưa cấu hình LLM API.
 
 ### 5.3. Prompt Library
 
@@ -180,22 +199,21 @@ Developer Request (CLI: generate / debug / review)
 
 ## 7. Kết quả chạy LLM API
 
-Số liệu lấy từ `reports/`, sinh bởi `safe-ai-pipeline demo` và `safe-ai-pipeline compare` với 3 model LLM API: `groq:openai/gpt-oss-120b`, `groq:openai/gpt-oss-20b`, `groq:qwen/qwen3.8-27b`.
+Số liệu lấy từ `reports/`, sinh bởi `safe-ai-pipeline demo` và `safe-ai-pipeline compare` với 3 model LLM API: `openai/gpt-oss-120b`, `openai/gpt-oss-20b`, `qwen/qwen3.8-27b`.
 
 | Model | JSON đúng lần đầu | ACCEPT / FIX / REJECT | Ca QA đúng | Tổng thời gian (s) |
 | :--- | :---: | :---: | :---: | ---: |
-| groq:openai/gpt-oss-120b | 3/3 | 1 / 2 / 0 | 34/36 | 8.2 |
-| groq:openai/gpt-oss-20b | 3/3 | 2 / 1 / 0 | 33/36 | 15.0 |
-| groq:qwen/qwen3.8-27b | 3/3 | 3 / 0 / 0 | 36/36 | 47.8 |
+| openai/gpt-oss-120b | 3/3 | 2 / 1 / 0 | 35/36 | 7.1 |
+| openai/gpt-oss-20b | 3/3 | 3 / 0 / 0 | 36/36 | 8.5 |
+| qwen/qwen3.8-27b | 3/3 | 3 / 0 / 0 | 36/36 | 38.0 |
 
 - Tình huống `blocked_debug` dừng ở bước redact, 0 lần gọi model.
-- `groq:openai/gpt-oss-120b`: 2 lần `FIX`, lý do: zero: expected 0, got ValueError.
-- `groq:openai/gpt-oss-20b`: 1 lần `FIX`, lý do: holiday_1m: expected 100000, got 50000; holiday_5m: expected 750000, got 500000; holiday_cap_18: expected 1800000, got 1500000.
+- `openai/gpt-oss-120b`: 1 lần `FIX`, lý do: zero: expected 0, got ValueError.
 - Số lần chạy phải gọi lại do đầu ra sai: 0.
 - Prompt v0.1 (`compare`, không retry): 0/9 lần chạy ra JSON đúng schema; ACCEPT 0, FIX 0, REJECT 9; lỗi: syntax x9.
-- Prompt v1.0 (`compare`, không retry): 8/9 lần chạy ra JSON đúng schema; ACCEPT 5, FIX 3, REJECT 1; lỗi: model_error x1 (`groq:qwen/qwen3.8-27b` ở `safe_review`: API trả HTTP 429 vì vượt giới hạn token đầu ra mỗi phút của gói miễn phí, ghi trong `reports/audit_log.jsonl`).
-- Bộ test (`reports/test_report.md`): 78 passed, 0 failed, 0 error, 0 skipped.
-- Thời gian của model gồm cả thời gian chờ khi API trả 429 (giới hạn token mỗi phút của gói miễn phí), nên không phản ánh tốc độ sinh thuần.
+- Prompt v1.0 (`compare`, không retry): 9/9 lần chạy ra JSON đúng schema; ACCEPT 6, FIX 3, REJECT 0.
+- Bộ test (`reports/test_report.md`): 84 passed, 0 failed, 0 error, 0 skipped.
+- Thời gian của model gồm cả thời gian chờ khi API trả 429 (giới hạn token mỗi phút của tài khoản API), nên không phản ánh tốc độ sinh thuần.
 
 ---
 
@@ -223,7 +241,8 @@ safe-ai-pipeline/
 ├── samples/                    # Mock data: S4, requests/, json_fixtures/, mock_models.json, demo_scenarios.json
 ├── tests/                      # Bộ test pytest
 ├── reports/                    # Bằng chứng do pipeline sinh
-├── llm_config.example.toml     # Mẫu cấu hình LLM API (bản thật llm_config.toml không commit)
+├── .env.example                # Mẫu cấu hình LLM API: LLM_BASE_URL, LLM_API_KEY, LLM_MODELS (bản thật .env không commit)
+├── llm_config.example.toml     # Tùy chọn: cấu hình cố định hoặc nhiều nhà cung cấp (bản thật llm_config.toml không commit)
 ├── pyproject.toml
 └── uv.lock
 ```
@@ -234,7 +253,7 @@ safe-ai-pipeline/
 
 | Thành phần | Công cụ / model | Mục đích | Phần người viết / sửa |
 | :--- | :--- | :--- | :--- |
-| Model trong pipeline | LLM API Groq: `openai/gpt-oss-120b`, `openai/gpt-oss-20b`, `qwen/qwen3.8-27b` | Sinh, debug và review hàm `calculate_discount` ở bước 5 | Không sửa tay đầu ra. Mọi đầu ra qua JSON Schema và QA gate trước khi có quyết định |
+| Model trong pipeline | LLM API do người chạy cấu hình. Bằng chứng hiện có trong `reports/` dùng `openai/gpt-oss-120b`, `openai/gpt-oss-20b`, `qwen/qwen3.8-27b` | Sinh, debug và review hàm `calculate_discount` ở bước 5 | Không sửa tay đầu ra. Mọi đầu ra qua JSON Schema và QA gate trước khi có quyết định |
 | Model giả | `mock:correct`, `mock:buggy`, `mock:fence_then_ok`, `mock:invalid` | Test offline, demo khi không có key | Nhóm soạn câu trả lời mẫu, gồm cả câu trả lời cố ý sai để kiểm QA và retry |
 | Ghi vết từng lần chạy | Khóa `ai_attribution` trong `reports/audit_log.jsonl` | Lưu tool, model, mục đích, version prompt, phần người sửa của từng đầu ra | Nhóm thiết kế cấu trúc bản ghi; audit không lưu văn bản gốc và đầu ra thô của model |
 

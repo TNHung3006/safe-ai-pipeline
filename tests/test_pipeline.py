@@ -96,13 +96,14 @@ def test_cli_explains_missing_llm_config(capsys):
     assert "chưa cấu hình được LLM API" in err and "--mock" in err
 
 
-def test_cli_falls_back_to_mock_when_llm_api_not_configured(tmp_path, monkeypatch, capsys):
-    cfg = tmp_path / "llm_config.toml"
-    cfg.write_text('models = ["x:a", "x:b"]\n[providers.x]\nbase_url = "http://127.0.0.1:9"\napi_key = "${SAP_NO_SUCH_KEY}"\n',
-                   encoding="utf-8")
-    monkeypatch.setenv("SAP_LLM_CONFIG", str(cfg))
-    monkeypatch.delenv("SAP_NO_SUCH_KEY", raising=False)
-    monkeypatch.setattr("safe_ai_pipeline.runner.api.load_dotenv", lambda *a, **k: None)
+def test_cli_falls_back_to_mock_when_llm_api_not_configured(tmp_path, capsys):
     assert main(["run", "generate", str(SAMPLES_DIR / "safe_discount.txt"), "--reports-dir", str(tmp_path)]) == 0
     captured = capsys.readouterr()
-    assert "Chưa cấu hình LLM API" in captured.err and "mock:correct" in captured.out
+    assert "Chưa cấu hình LLM API" in captured.err and "LLM_BASE_URL" in captured.err
+    assert "mock:correct" in captured.out
+
+
+def test_models_command_reports_missing_config(capsys):
+    assert main(["models"]) == 1
+    out = capsys.readouterr().out
+    assert "chưa đặt LLM_BASE_URL" in out and ".env.example" in out
