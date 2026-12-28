@@ -89,6 +89,25 @@ def _models(value: str) -> list[str]:
     return [m.strip() for m in value.split(",") if m.strip()]
 
 
+def _non_negative(cast):
+    def parse(value: str):
+        try:
+            number = cast(value)
+        except ValueError:
+            raise argparse.ArgumentTypeError(f"'{value}' không phải số") from None
+        if number < 0:
+            raise argparse.ArgumentTypeError("không được âm")
+        return number
+    return parse
+
+
+def read_file(parser, pipeline, name: str) -> str:
+    try:
+        return pipeline.resolve(name).read_text(encoding="utf-8")
+    except (OSError, UnicodeDecodeError) as e:
+        parser.error(f"không đọc được tệp {name}: {getattr(e, 'strerror', None) or e}")
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="safe-ai-pipeline", usage=USAGE, add_help=True)
     parser.format_help = lambda: "usage: " + USAGE
@@ -104,8 +123,9 @@ def build_parser() -> argparse.ArgumentParser:
         p.add_argument("--models", type=_models, help="thay LLM_MODELS cho lần chạy này, ví dụ model-a,model-b")
         p.add_argument("--reports-dir", help="nơi ghi báo cáo; mặc định reports/ (với --mock là reports/mock/)")
     for p in (p_demo, p_run):
-        p.add_argument("--max-retries", type=int, default=1, help="số lần gọi lại khi đầu ra sai schema (mặc định 1)")
-        p.add_argument("--pace", type=float, default=0.0, metavar="GIÂY",
+        p.add_argument("--max-retries", type=_non_negative(int), default=1,
+                       help="số lần gọi lại khi đầu ra sai schema (mặc định 1)")
+        p.add_argument("--pace", type=_non_negative(float), default=0.0, metavar="GIÂY",
                        help="dừng giữa các bước và gõ dần yêu cầu gốc, dùng khi trình bày (mặc định 0)")
     p_demo.add_argument("--samples", type=_models, metavar="S4-xx,...", help="chỉ chạy các mẫu này")
     p_check = sub.add_parser("check", help="kiểm một tệp đầu ra theo JSON Schema")
@@ -126,8 +146,7 @@ def read_request(parser, args, pipeline) -> tuple[str, str, str, str | None]:
     if args.target not in ("generate", "debug", "review"):
         parser.error(f"'{args.target}' không phải mã mẫu (S4-01 ... S4-10) hay task (generate, debug, review)")
     if args.file and args.file != "-":
-        return args.target, pipeline.resolve(args.file).read_text(encoding="utf-8"), \
-            f"{args.target}  {args.file}", None
+        return args.target, read_file(parser, pipeline, args.file), f"{args.target}  {args.file}", None
     if sys.stdin.isatty():
         end = "Ctrl-Z rồi Enter" if os.name == "nt" else "Ctrl-D"
         print(f"Nhập yêu cầu (kết thúc bằng {end}):", file=sys.stderr)
@@ -157,7 +176,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.cmd == "models":
         return show_models(api, args.all)
     if args.cmd == "check":
-        vr = validate_output(pipeline.resolve(args.file).read_text(encoding="utf-8"))
+        vr = validate_output(read_file(parser, pipeline, args.file))
         print("Hợp lệ theo schema." if vr.ok else "Không hợp lệ:\n" + "\n".join(f"  {e}" for e in vr.errors))
         return 0 if vr.ok else 1
 
@@ -177,10 +196,8 @@ def main(argv: list[str] | None = None) -> int:
         task, text, title, expected = read_request(parser, args, pipeline)
         printer.header(title, f"mong đợi {expected}" if expected else "")
         printer.raw_input(text)
-        res = pipeline.run_request(task, text, models, scenario=args.target if expected else None, version=args.version,
-                                   reports_dir=reports_dir, max_retries=args.max_retries, on_step=printer)
-        if expected:
-            res["expected_status"] = expected
+        pipeline.run_request(task, text, models, scenario=args.target if expected else None, version=args.version,
+                             reports_dir=reports_dir, max_retries=args.max_retries, on_step=printer)
         return 0
 
     command = "safe-ai-pipeline " + " ".join(argv if argv is not None else sys.argv[1:])

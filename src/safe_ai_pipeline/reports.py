@@ -67,6 +67,7 @@ def model_comparison(results: list[dict], models: list[str], command: str) -> tu
                      "latency_ms": m["latency_ms"], "input_tokens": m["input_tokens"],
                      "output_tokens": m["output_tokens"], "model_error": _safe(m["error"])})
     stopped = [{"scenario": r["scenario"], "stopped_at": r["stopped_at"],
+                "redaction": (r.get("redaction") or {}).get("status"),
                 "blocked_reasons": (r.get("redaction") or {}).get("blocked_reasons", [])}
                for r in results if r["stopped_at"]]
     per_model = {}
@@ -94,7 +95,8 @@ def model_comparison(results: list[dict], models: list[str], command: str) -> tu
         md.append(f"| {res['scenario']} | {res['redaction']['status']} | {run['model']} | {v['attempts']} | "
                   f"{_types(v)} | {q['passed']}/{q['total']} | {q['decision']} | {_sec(m['latency_ms'])} |")
     for s in stopped:
-        md.append(f"| {s['scenario']} | BLOCKED | (không gọi model) | 0 | - | - | dừng ở {s['stopped_at']} | 0.0 |")
+        md.append(f"| {s['scenario']} | {s['redaction'] or '-'} | (không gọi model) | 0 | - | - | dừng ở {s['stopped_at']} | "
+                  "0.0 |")
     return data, "\n".join(md) + "\n"
 
 

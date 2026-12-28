@@ -10,6 +10,7 @@ from safe_ai_pipeline.paths import PROMPTS_DIR
 
 Task = Literal["generate", "debug", "review"]
 _VAR = re.compile(r"\{\{\s*([a-z_][a-z0-9_]*)\s*\}\}")
+_TAG = re.compile(r"</?([a-z_]+)>")
 
 
 @dataclass
@@ -59,15 +60,20 @@ def load_template(task: Task, version: str | None = None, prompts_dir: str = str
     return PromptTemplate(entry["template_id"], entry["task"], entry["version"], text, variables)
 
 
+def escape_tags(text: str, tags: set[str]) -> str:
+    return re.sub(r"<(/?)(" + "|".join(map(re.escape, sorted(tags))) + r")>", r"&lt;\1\2&gt;", text) if tags else text
+
+
 def build_prompt(template: PromptTemplate, sanitized_text: str, variables: dict[str, str] | None = None) -> BuiltPrompt:
     """Điền biến vào template. sanitized_text là đầu ra của redact và điền vào {{request}}.
 
-    Thiếu hoặc thừa biến thì raise ValueError.
+    Thẻ phân cách của template (ví dụ </request>) xuất hiện trong yêu cầu được đổi thành &lt;...&gt;, để yêu cầu không
+    đóng được khối <request> và chèn chỉ dẫn ra ngoài. Thiếu hoặc thừa biến thì raise ValueError.
     """
     values = dict(variables or {})
     if "request" in values:
         raise ValueError("pass the request as sanitized_text, not in variables")
-    values["request"] = sanitized_text
+    values["request"] = escape_tags(sanitized_text, set(_TAG.findall(template.text)) | {"validation_errors"})
     needed = set(template.variables)
     missing = sorted(needed - values.keys())
     extra = sorted(values.keys() - needed - {"request"})
@@ -79,4 +85,4 @@ def build_prompt(template: PromptTemplate, sanitized_text: str, variables: dict[
     return BuiltPrompt(template.template_id, template.version, text)
 
 
-__all__ = ["BuiltPrompt", "PromptTemplate", "build_prompt", "list_templates", "load_template"]
+__all__ = ["BuiltPrompt", "PromptTemplate", "build_prompt", "escape_tags", "list_templates", "load_template"]

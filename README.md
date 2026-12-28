@@ -81,22 +81,22 @@ Developer Request (CLI: generate / debug / review)
 [1] Input Guard (S1)              ─► Kiểm tra input rỗng / vượt giới hạn token
   │
   ▼
-[2] Classify & Redact (S3–S4)     ─► SAFE / REDACTED / BLOCKED
-  │                                   └─ Nếu BLOCKED ─► DỪNG PIPELINE NGAY + ghi Audit Log (0 lần gọi LLM)
+[2] Classify & Redact (S3-S4)     ─► SAFE / REDACTED / BLOCKED
+  │                                   └─ BLOCKED ─► dừng pipeline, ghi audit, 0 lần gọi model
   ▼ (chỉ truyền sanitized_text)
-[3–4] Prompt Builder & Library    ─► Khung Role / Context / Task + delimiters (≥ 3 templates có version)
+[3-4] Prompt Builder & Library    ─► Khung Role / Context / Task + delimiter (≥ 3 template có version)
   │
   ▼
-[5] Model Runner (S2)             ─► Gọi LLM API, chạy & so sánh ≥ 2 models (latency, output, lỗi riêng từng model)
+[5] Model Runner (S2)             ─► Gọi LLM API, so sánh ≥ 2 model (thời gian, đầu ra, lỗi riêng từng model)
   │
   ▼
 [6] Structured Output & Validator ─► Kiểm tra JSON Schema (syntax, missing field, enum, length)
   │                                   └─ Invalid JSON ─► Retry giới hạn ─► Vẫn lỗi ─► REJECT
   ▼
-[7] QA/QC Gate (S5–S6)            ─► Chạy Test Oracle chiết khấu (12 ca)  + phân loại Syntax/Logic
+[7] QA/QC Gate (S5-S6)            ─► Chạy test oracle chiết khấu (12 ca), phân loại Syntax/Logic
   │                                   └─ Quyết định cuối: ACCEPT / FIX / REJECT
   ▼
-[8] Audit & AI Attribution (S3)   ─► Tự xuất reports/ (không lưu text gốc và raw_text của model)
+[8] Audit & AI Attribution (S3)   ─► Tự xuất reports/ (không lưu văn bản gốc và đầu ra thô của model)
 ```
 
 ---
@@ -189,7 +189,10 @@ Developer Request (CLI: generate / debug / review)
 | zero | 0 | 15/03/2027 | 0 |
 | negative | -1 | 15/03/2027 | ValueError |
 
-- Trước khi chạy, code của model qua kiểm tĩnh bằng `ast`: chỉ cho import `math`, `datetime`, `decimal`, `fractions`, `typing`, `dataclasses`, `functools`, `re`; chặn `eval`, `exec`, `open`, `__import__`, `getattr` và thuộc tính dạng `__x__`. Sau đó chạy trong subprocess `python -I`, thư mục tạm, môi trường trống, timeout 10 giây. Đây là lớp chặn cơ bản, chưa phải sandbox đầy đủ; môi trường thật nên chạy trong container.
+- Code của model không được tin, nên qua 2 lớp chặn trước khi chạy:
+  - Kiểm tĩnh bằng `ast`: chỉ cho import `math`, `datetime`, `decimal`, `functools` (và `from typing import` các tên kiểu như `Optional`), vì các module này không có thuộc tính dẫn tới `sys`, `os` hay builtins. Chặn `eval`, `exec`, `open`, `__import__`, `getattr`, thuộc tính dạng `__x__` và thuộc tính của frame (`gi_frame`, `f_builtins`, ...).
+  - Chạy trong subprocess `python -I`, thư mục tạm, môi trường trống, timeout 10 giây. Trên Linux/macOS tiến trình này còn bị giới hạn: không tạo được tiến trình con, không ghi được tệp, tối đa 1 GiB bộ nhớ và 15 giây CPU.
+  - Đây vẫn chưa phải sandbox đầy đủ (chưa chặn mạng, Windows không có giới hạn tài nguyên); môi trường thật nên chạy trong container.
 - Phân loại mỗi lần chạy: `SYNTAX` (không qua validator, code không parse được, không an toàn, thiếu hàm, treo), `LOGIC` (chạy được nhưng sai ca), `NONE`. Kết quả trả về số thực thay vì `int` cũng tính là sai.
 - Quyết định: đúng 12/12 ca là `ACCEPT`; đúng từ 50% là `FIX`; còn lại hoặc lỗi `SYNTAX` là `REJECT`.
 - Bằng chứng: `reports/qa_report.md` (Syntax/Logic và quyết định cho 100% lần chạy), `reports/model_comparison.md`, `reports/audit_log.jsonl`.
@@ -223,17 +226,15 @@ Số liệu lấy từ `reports/`, sinh bởi `safe-ai-pipeline demo` và `safe-
 | openai/gpt-oss-20b | 5/7 | 6 / 1 / 0 | 82/84 | 124.1 |
 | qwen/qwen3.8-27b | 7/7 | 7 / 0 / 0 | 84/84 | 22.0 |
 
-- Mẫu `S4-08` dừng ở bước redact, 0 lần gọi model.
-- Mẫu `S4-09` dừng ở bước redact, 0 lần gọi model.
-- Mẫu `S4-10` dừng ở bước redact, 0 lần gọi model.
+- `S4-08`, `S4-09`, `S4-10` dừng ở bước redact, 0 lần gọi model.
 - `openai/gpt-oss-120b`: 5 lần `FIX`, lý do: zero: expected 0, got ValueError.
 - `openai/gpt-oss-20b`: 1 lần `FIX`, lý do: holiday_5m: expected 750000, got 500000; holiday_cap_18: expected 1800000, got 1500000.
-- Số lần chạy phải gọi lại do đầu ra sai: 2: `openai/gpt-oss-20b` ở `S4-04` (lỗi lần đầu: model_error), `openai/gpt-oss-20b` ở `S4-06` (lỗi lần đầu: model_error).
+- Số lần chạy phải gọi lại: 2: `openai/gpt-oss-20b` ở `S4-04` (lỗi lần đầu: model_error), `openai/gpt-oss-20b` ở `S4-06` (lỗi lần đầu: model_error).
 - Prompt v0.1 (`compare`, không retry): 0/21 lần chạy ra JSON đúng schema; ACCEPT 0, FIX 0, REJECT 21; lỗi: syntax x17, model_error x4.
 - Prompt v1.0 (`compare`, không retry): 19/21 lần chạy ra JSON đúng schema; ACCEPT 14, FIX 5, REJECT 2; lỗi: model_error x2.
 - `model_error` là lỗi phía API, không phải lỗi định dạng của model: hết thời gian chờ x2, hết max_tokens x2, HTTP 429 vượt giới hạn token mỗi phút x2 (chi tiết trong `reports/audit_log.jsonl`).
 - Bộ test (`reports/test_report.md`): 86 passed, 0 failed, 0 error, 0 skipped.
-- Thời gian của model gồm cả thời gian chờ khi API trả 429 (giới hạn token mỗi phút của tài khoản API), nên không phản ánh tốc độ sinh thuần.
+- Thời gian của model có thể gồm cả thời gian chờ khi API trả 429 (giới hạn token mỗi phút của tài khoản API), nên không phản ánh tốc độ sinh thuần.
 
 ---
 
