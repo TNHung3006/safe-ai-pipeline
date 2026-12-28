@@ -1,2 +1,5 @@
+"""Entry point CLI cho Safe AI Coding Assistant Pipeline."""
+
+
 def main() -> None:
-    print("Hello from safe-ai-pipeline!")
+    print("Safe AI Coding Assistant Pipeline - ready (run via `uv run safe-ai-pipeline`).")
