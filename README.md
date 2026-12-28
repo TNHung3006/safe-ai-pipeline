@@ -15,7 +15,7 @@ uv sync
 # Chạy toàn bộ bộ kiểm thử tự động (offline)
 uv run pytest -v
 
-# Chạy demo 4 tình huống (safe / redacted / blocked + review) bằng model mock, sinh reports/
+# Chạy demo 4 tình huống (safe / redacted / blocked + review) bằng model mock, sinh reports/mock/
 uv run safe-ai-pipeline demo
 
 # Gọi LLM API ngoài: tạo cấu hình, đặt key trong .env (cả hai tệp đều nằm trong .gitignore)
@@ -91,7 +91,7 @@ Developer Request (CLI: generate / debug / review)
 Mọi lệnh chạy từ gốc repo. `--models` nhận danh sách cách nhau bởi dấu phẩy, tối thiểu 2 model khác nhau.
 
 ```bash
-uv run safe-ai-pipeline demo                  # 4 tình huống (safe, redacted, blocked, review) bằng model mock, sinh reports/
+uv run safe-ai-pipeline demo                  # 4 tình huống (safe, redacted, blocked, review) bằng model mock, sinh reports/mock/
 uv run safe-ai-pipeline demo --models cli_a:model-a,cli_b:model-b,groq:openai/gpt-oss-120b,groq:qwen/qwen3.8-27b
 uv run safe-ai-pipeline run --task debug --input samples/requests/debug_discount_redacted.txt --models mock:correct,mock:buggy
 uv run safe-ai-pipeline compare-prompts --models groq:openai/gpt-oss-120b,groq:qwen/qwen3.8-27b   # before/after v0.1 và v1.0

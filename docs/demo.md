@@ -20,7 +20,7 @@ uv run pytest -q
 
 ## 2. Lệnh chạy demo (1 lệnh cho cả 4 tình huống)
 
-- **Offline (model mock, nhanh, ổn định khi thuyết trình):**
+- **Offline (model mock, nhanh, ổn định khi thuyết trình), báo cáo ghi vào `reports/mock/` để không ghi đè bằng chứng thật:**
   ```bash
   uv run safe-ai-pipeline demo
   ```

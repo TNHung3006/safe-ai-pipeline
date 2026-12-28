@@ -68,3 +68,18 @@ def test_cli_compare_prompts_and_validate(tmp_path, capsys):
     assert {r["version"] for r in data["runs"]} == {"0.1", "1.0"}
     assert main(["validate", str(SAMPLES_DIR / "json_fixtures" / "valid.json")]) == 0
     assert main(["validate", str(SAMPLES_DIR / "json_fixtures" / "missing_field.json")]) == 1
+
+
+def test_mock_only_runs_default_to_reports_mock(monkeypatch, tmp_path):
+    import safe_ai_pipeline.paths as paths
+
+    seen = {}
+    monkeypatch.setattr(paths, "REPORTS_DIR", tmp_path)
+    monkeypatch.setattr(pipeline, "run_request", lambda *a, **k: seen.update(k) or
+                        {"scenario": None, "task": "generate", "guard": {"ok": False, "token_count": 0,
+                         "max_tokens": 1, "reason": "x"}, "stopped_at": "guard", "runs": []})
+    assert main(["run", "--task", "generate", "--input", str(SAMPLES_DIR / "safe_discount.txt")]) == 0
+    assert seen["reports_dir"] == str(tmp_path / "mock")
+    assert main(["run", "--task", "generate", "--input", str(SAMPLES_DIR / "safe_discount.txt"),
+                 "--models", "mock:correct,cli_a:x"]) == 0
+    assert seen["reports_dir"] == str(tmp_path)

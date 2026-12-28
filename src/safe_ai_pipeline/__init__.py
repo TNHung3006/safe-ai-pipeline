@@ -50,7 +50,8 @@ def main(argv: list[str] | None = None) -> int:
     p_cmp = sub.add_parser("compare-prompts", help="so sánh các version template (before/after)")
     for p in (p_demo, p_run, p_cmp):
         p.add_argument("--models", type=_models, default=pipeline.DEFAULT_MODELS, help=models_help)
-        p.add_argument("--reports-dir", default=str(REPORTS_DIR))
+        p.add_argument("--reports-dir", default=None,
+                       help="mặc định reports/; nếu mọi model đều là mock thì reports/mock/ để không ghi đè bằng chứng thật")
     for p in (p_demo, p_run):
         p.add_argument("--max-retries", type=int, default=1)
     p_val = sub.add_parser("validate", help="kiểm một tệp đầu ra theo JSON Schema")
@@ -81,6 +82,9 @@ def main(argv: list[str] | None = None) -> int:
         return 0 if vr.ok else 1
     if len(set(args.models)) < 2:
         parser.error("--models needs at least 2 different models")
+    if args.reports_dir is None:
+        all_mock = all(m.startswith("mock:") for m in args.models)
+        args.reports_dir = str(REPORTS_DIR / "mock" if all_mock else REPORTS_DIR)
     if args.cmd == "run":
         text = pipeline.resolve(args.input).read_text(encoding="utf-8")
         res = pipeline.run_request(args.task, text, args.models, version=args.version,

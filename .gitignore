@@ -8,3 +8,4 @@ venv/
 .DS_Store
 Thumbs.db
 llm_config.toml
+reports/mock/
