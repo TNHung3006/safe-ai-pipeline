@@ -77,3 +77,15 @@ def test_decimal_number_not_false_positive_phone():
     res = classify_and_redact("ty le 0.123456789 khong phai so dien thoai")
     assert res.status == "SAFE"
     assert res.sanitized_text == "ty le 0.123456789 khong phai so dien thoai"
+
+
+def test_non_sensitive_numbers_and_config_not_false_positive():
+    for text in [
+        "Log lúc 1798441001000 ghi nhận lỗi timeout",
+        "Mã đơn hàng 20261228000123 cần tính chiết khấu",
+        "Đơn 10.000.000.000 đ áp dụng mức chiết khấu 15%",
+        "Cấu hình max_token=4096 cho yêu cầu hiện tại",
+    ]:
+        res = classify_and_redact(text)
+        assert res.status == "SAFE", f"False positive on: {text!r} -> {res}"
+        assert res.sanitized_text == text

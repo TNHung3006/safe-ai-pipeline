@@ -1,4 +1,4 @@
-"""Bước 1: Input Guard — kiểm tra đầu vào hợp lệ và giới hạn token/context (S1)."""
+"""Bước 1: Input Guard - kiểm tra đầu vào hợp lệ và giới hạn token/context (S1)."""
 
 from dataclasses import asdict, dataclass
 import math
@@ -16,7 +16,7 @@ class GuardResult:
 
 
 def estimate_tokens(text: str) -> int:
-    """Ước lượng số token bảo thủ cho cả tiếng Anh và tiếng Việt (không cần tải tokenizer)."""
+    """Ước lượng thô số token (không dùng tokenizer riêng của model)."""
     if not text or not text.strip():
         return 0
     word_est = len(text.split())
