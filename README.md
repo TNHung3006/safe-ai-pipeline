@@ -104,7 +104,16 @@ Developer Request (CLI: generate / debug / review)
 ## 4. Ánh xạ bước pipeline và session (S1-S9)
 
 | Bước Pipeline | Session | Module / Thư mục | Thành phần tái sử dụng |
-| :
+| :--- | :--- | :--- | :--- |
+| 0. Requirement & Backlog | Foundation | `docs/backlog.md` | User stories, tiêu chí chấp nhận, so sánh phương án |
+| 1. Input Guard | S1 | `src/safe_ai_pipeline/guard/` | Kiểm tra rỗng, ước lượng token/context |
+| 2. Classify & Redact | S3, S4 | `src/safe_ai_pipeline/redact/`, `samples/s4_samples.json` | 10 mẫu mock S4, phân loại `SAFE / REDACTED / BLOCKED` |
+| 3. Prompt Builder | S7 | `src/safe_ai_pipeline/prompt/` | Cấu trúc Role / Context / Task + thẻ phân cách XML |
+| 4. Prompt Library | S8 | `prompts/` | ≥ 3 template có version (`v0.1` before / `v1.0` after) |
+| 5. Model Runner | S2 | `src/safe_ai_pipeline/runner/` | Gọi & so sánh ≥ 2 model qua LLM API (kèm `mock:`) |
+| 6. Structured Output | S9 | `src/safe_ai_pipeline/validator/`, `schemas/` | JSON Schema validator bắt 4 nhóm lỗi + retry giới hạn |
+| 7. QA/QC Gate | S5, S6 | `src/safe_ai_pipeline/qa/` | Test Oracle chiết khấu (12 ca) + `ACCEPT / FIX / REJECT` |
+| 8. Audit & Attribution | S3 | `src/safe_ai_pipeline/audit/`, `reports/` | `audit_log.jsonl`, `audit_summary.json`, `redaction_report.json` |
 
 ---
 
