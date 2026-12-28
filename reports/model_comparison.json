@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2026-12-28T07:02:43+00:00",
+  "generated_at_utc": "2026-12-28T08:52:26+00:00",
   "command": "safe-ai-pipeline demo --pace 1",
   "models": [
     "openai/gpt-oss-120b",
@@ -10,22 +10,22 @@
     "openai/gpt-oss-120b": {
       "runs": 7,
       "json_ok_first_try": 7,
-      "accept": 2,
-      "fix": 5,
+      "accept": 4,
+      "fix": 3,
       "reject": 0,
-      "qa_cases_passed": 79,
+      "qa_cases_passed": 81,
       "qa_cases_total": 84,
-      "total_latency_ms": 15196
+      "total_latency_ms": 43889
     },
     "openai/gpt-oss-20b": {
       "runs": 7,
-      "json_ok_first_try": 5,
-      "accept": 6,
-      "fix": 1,
+      "json_ok_first_try": 6,
+      "accept": 7,
+      "fix": 0,
       "reject": 0,
-      "qa_cases_passed": 82,
+      "qa_cases_passed": 84,
       "qa_cases_total": 84,
-      "total_latency_ms": 124103
+      "total_latency_ms": 108022
     },
     "qwen/qwen3.8-27b": {
       "runs": 7,
@@ -35,7 +35,7 @@
       "reject": 0,
       "qa_cases_passed": 84,
       "qa_cases_total": 84,
-      "total_latency_ms": 22039
+      "total_latency_ms": 37273
     }
   },
   "runs": [
@@ -50,9 +50,9 @@
       "qa_passed": 11,
       "qa_total": 12,
       "decision": "FIX",
-      "latency_ms": 1881,
+      "latency_ms": 2624,
       "input_tokens": 994,
-      "output_tokens": 812,
+      "output_tokens": 798,
       "model_error": null
     },
     {
@@ -66,7 +66,7 @@
       "qa_passed": 12,
       "qa_total": 12,
       "decision": "ACCEPT",
-      "latency_ms": 2180,
+      "latency_ms": 2799,
       "input_tokens": 994,
       "output_tokens": 1096,
       "model_error": null
@@ -82,7 +82,7 @@
       "qa_passed": 12,
       "qa_total": 12,
       "decision": "ACCEPT",
-      "latency_ms": 1731,
+      "latency_ms": 3222,
       "input_tokens": 1043,
       "output_tokens": 512,
       "model_error": null
@@ -98,9 +98,9 @@
       "qa_passed": 11,
       "qa_total": 12,
       "decision": "FIX",
-      "latency_ms": 2123,
+      "latency_ms": 6477,
       "input_tokens": 1100,
-      "output_tokens": 1068,
+      "output_tokens": 1272,
       "model_error": null
     },
     {
@@ -109,14 +109,16 @@
       "redaction": "SAFE",
       "model": "openai/gpt-oss-20b",
       "json_ok": true,
-      "attempts": 1,
-      "schema_error_types": [],
+      "attempts": 2,
+      "schema_error_types": [
+        "model_error"
+      ],
       "qa_passed": 12,
       "qa_total": 12,
       "decision": "ACCEPT",
-      "latency_ms": 5045,
-      "input_tokens": 1100,
-      "output_tokens": 4041,
+      "latency_ms": 26013,
+      "input_tokens": 1148,
+      "output_tokens": 3111,
       "model_error": null
     },
     {
@@ -130,7 +132,7 @@
       "qa_passed": 12,
       "qa_total": 12,
       "decision": "ACCEPT",
-      "latency_ms": 1446,
+      "latency_ms": 5699,
       "input_tokens": 1183,
       "output_tokens": 469,
       "model_error": null
@@ -143,12 +145,12 @@
       "json_ok": true,
       "attempts": 1,
       "schema_error_types": [],
-      "qa_passed": 11,
+      "qa_passed": 12,
       "qa_total": 12,
-      "decision": "FIX",
-      "latency_ms": 2125,
+      "decision": "ACCEPT",
+      "latency_ms": 8479,
       "input_tokens": 1119,
-      "output_tokens": 854,
+      "output_tokens": 688,
       "model_error": null
     },
     {
@@ -162,7 +164,7 @@
       "qa_passed": 12,
       "qa_total": 12,
       "decision": "ACCEPT",
-      "latency_ms": 9043,
+      "latency_ms": 24685,
       "input_tokens": 1119,
       "output_tokens": 2812,
       "model_error": null
@@ -178,7 +180,7 @@
       "qa_passed": 12,
       "qa_total": 12,
       "decision": "ACCEPT",
-      "latency_ms": 1323,
+      "latency_ms": 4517,
       "input_tokens": 1214,
       "output_tokens": 428,
       "model_error": null
@@ -194,9 +196,9 @@
       "qa_passed": 12,
       "qa_total": 12,
       "decision": "ACCEPT",
-      "latency_ms": 1744,
+      "latency_ms": 13265,
       "input_tokens": 1131,
-      "output_tokens": 853,
+      "output_tokens": 766,
       "model_error": null
     },
     {
@@ -205,16 +207,14 @@
       "redaction": "REDACTED",
       "model": "openai/gpt-oss-20b",
       "json_ok": true,
-      "attempts": 2,
-      "schema_error_types": [
-        "model_error"
-      ],
+      "attempts": 1,
+      "schema_error_types": [],
       "qa_passed": 12,
       "qa_total": 12,
       "decision": "ACCEPT",
-      "latency_ms": 41311,
-      "input_tokens": 1179,
-      "output_tokens": 1865,
+      "latency_ms": 6830,
+      "input_tokens": 1131,
+      "output_tokens": 2667,
       "model_error": null
     },
     {
@@ -228,7 +228,7 @@
       "qa_passed": 12,
       "qa_total": 12,
       "decision": "ACCEPT",
-      "latency_ms": 10236,
+      "latency_ms": 8263,
       "input_tokens": 1236,
       "output_tokens": 399,
       "model_error": null
@@ -241,12 +241,12 @@
       "json_ok": true,
       "attempts": 1,
       "schema_error_types": [],
-      "qa_passed": 11,
+      "qa_passed": 12,
       "qa_total": 12,
-      "decision": "FIX",
-      "latency_ms": 1843,
+      "decision": "ACCEPT",
+      "latency_ms": 4274,
       "input_tokens": 981,
-      "output_tokens": 1111,
+      "output_tokens": 969,
       "model_error": null
     },
     {
@@ -257,12 +257,12 @@
       "json_ok": true,
       "attempts": 1,
       "schema_error_types": [],
-      "qa_passed": 10,
+      "qa_passed": 12,
       "qa_total": 12,
-      "decision": "FIX",
-      "latency_ms": 2254,
+      "decision": "ACCEPT",
+      "latency_ms": 22410,
       "input_tokens": 981,
-      "output_tokens": 1039,
+      "output_tokens": 1152,
       "model_error": null
     },
     {
@@ -276,7 +276,7 @@
       "qa_passed": 12,
       "qa_total": 12,
       "decision": "ACCEPT",
-      "latency_ms": 1734,
+      "latency_ms": 4290,
       "input_tokens": 1036,
       "output_tokens": 582,
       "model_error": null
@@ -289,12 +289,12 @@
       "json_ok": true,
       "attempts": 1,
       "schema_error_types": [],
-      "qa_passed": 11,
+      "qa_passed": 12,
       "qa_total": 12,
-      "decision": "FIX",
-      "latency_ms": 2679,
+      "decision": "ACCEPT",
+      "latency_ms": 3701,
       "input_tokens": 1099,
-      "output_tokens": 1621,
+      "output_tokens": 1659,
       "model_error": null
     },
     {
@@ -303,16 +303,14 @@
       "redaction": "REDACTED",
       "model": "openai/gpt-oss-20b",
       "json_ok": true,
-      "attempts": 2,
-      "schema_error_types": [
-        "model_error"
-      ],
+      "attempts": 1,
+      "schema_error_types": [],
       "qa_passed": 12,
       "qa_total": 12,
       "decision": "ACCEPT",
-      "latency_ms": 47419,
-      "input_tokens": 1147,
-      "output_tokens": 2664,
+      "latency_ms": 4400,
+      "input_tokens": 1099,
+      "output_tokens": 2609,
       "model_error": null
     },
     {
@@ -326,9 +324,9 @@
       "qa_passed": 12,
       "qa_total": 12,
       "decision": "ACCEPT",
-      "latency_ms": 3886,
+      "latency_ms": 2587,
       "input_tokens": 1187,
-      "output_tokens": 482,
+      "output_tokens": 560,
       "model_error": null
     },
     {
@@ -339,12 +337,12 @@
       "json_ok": true,
       "attempts": 1,
       "schema_error_types": [],
-      "qa_passed": 12,
+      "qa_passed": 11,
       "qa_total": 12,
-      "decision": "ACCEPT",
-      "latency_ms": 2801,
+      "decision": "FIX",
+      "latency_ms": 5069,
       "input_tokens": 1087,
-      "output_tokens": 1601,
+      "output_tokens": 972,
       "model_error": null
     },
     {
@@ -358,9 +356,9 @@
       "qa_passed": 12,
       "qa_total": 12,
       "decision": "ACCEPT",
-      "latency_ms": 16851,
+      "latency_ms": 20885,
       "input_tokens": 1087,
-      "output_tokens": 2724,
+      "output_tokens": 3194,
       "model_error": null
     },
     {
@@ -374,7 +372,7 @@
       "qa_passed": 12,
       "qa_total": 12,
       "decision": "ACCEPT",
-      "latency_ms": 1683,
+      "latency_ms": 8695,
       "input_tokens": 1176,
       "output_tokens": 386,
       "model_error": null
@@ -384,6 +382,7 @@
     {
       "scenario": "S4-08",
       "stopped_at": "redact",
+      "redaction": "BLOCKED",
       "blocked_reasons": [
         "Detected PEM private key header"
       ]
@@ -391,6 +390,7 @@
     {
       "scenario": "S4-09",
       "stopped_at": "redact",
+      "redaction": "BLOCKED",
       "blocked_reasons": [
         "Detected database connection string with embedded credentials"
       ]
@@ -398,6 +398,7 @@
     {
       "scenario": "S4-10",
       "stopped_at": "redact",
+      "redaction": "BLOCKED",
       "blocked_reasons": [
         "Detected confidential document marker",
         "Detected national ID number (CCCD/CMND)"

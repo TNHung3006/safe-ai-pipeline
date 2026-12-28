@@ -1,16 +1,16 @@
 {
-  "generated_at_utc": "2026-12-28T07:02:43+00:00",
+  "generated_at_utc": "2026-12-28T08:52:26+00:00",
   "command": "safe-ai-pipeline demo --pace 1",
   "runs_total": 21,
   "runs_classified": 21,
   "decisions": {
-    "ACCEPT": 15,
-    "FIX": 6,
+    "ACCEPT": 18,
+    "FIX": 3,
     "REJECT": 0
   },
   "runs": [
     {
-      "request_id": "S4-01-9fcff9cc",
+      "request_id": "S4-01-05060d8b",
       "scenario": "S4-01",
       "model": "openai/gpt-oss-120b",
       "syntax": "PASS",
@@ -122,7 +122,7 @@
       ]
     },
     {
-      "request_id": "S4-01-9fcff9cc",
+      "request_id": "S4-01-05060d8b",
       "scenario": "S4-01",
       "model": "openai/gpt-oss-20b",
       "syntax": "PASS",
@@ -232,7 +232,7 @@
       ]
     },
     {
-      "request_id": "S4-01-9fcff9cc",
+      "request_id": "S4-01-05060d8b",
       "scenario": "S4-01",
       "model": "qwen/qwen3.8-27b",
       "syntax": "PASS",
@@ -342,7 +342,7 @@
       ]
     },
     {
-      "request_id": "S4-02-4f1620a9",
+      "request_id": "S4-02-a82c4bb5",
       "scenario": "S4-02",
       "model": "openai/gpt-oss-120b",
       "syntax": "PASS",
@@ -454,7 +454,7 @@
       ]
     },
     {
-      "request_id": "S4-02-4f1620a9",
+      "request_id": "S4-02-a82c4bb5",
       "scenario": "S4-02",
       "model": "openai/gpt-oss-20b",
       "syntax": "PASS",
@@ -564,7 +564,7 @@
       ]
     },
     {
-      "request_id": "S4-02-4f1620a9",
+      "request_id": "S4-02-a82c4bb5",
       "scenario": "S4-02",
       "model": "qwen/qwen3.8-27b",
       "syntax": "PASS",
@@ -674,18 +674,16 @@
       ]
     },
     {
-      "request_id": "S4-03-858049be",
+      "request_id": "S4-03-fb111684",
       "scenario": "S4-03",
       "model": "openai/gpt-oss-120b",
       "syntax": "PASS",
-      "logic": "FAIL",
-      "error_class": "LOGIC",
-      "decision": "FIX",
-      "passed": 11,
+      "logic": "PASS",
+      "error_class": "NONE",
+      "decision": "ACCEPT",
+      "passed": 12,
       "total": 12,
-      "failures": [
-        "zero: expected 0, got ValueError"
-      ],
+      "failures": [],
       "cases": [
         {
           "name": "below_1m",
@@ -772,8 +770,8 @@
           "order_value": 0,
           "order_date": "15/03/2027",
           "expected": 0,
-          "got": "ValueError",
-          "ok": false
+          "got": 0,
+          "ok": true
         },
         {
           "name": "negative",
@@ -786,7 +784,7 @@
       ]
     },
     {
-      "request_id": "S4-03-858049be",
+      "request_id": "S4-03-fb111684",
       "scenario": "S4-03",
       "model": "openai/gpt-oss-20b",
       "syntax": "PASS",
@@ -896,7 +894,7 @@
       ]
     },
     {
-      "request_id": "S4-03-858049be",
+      "request_id": "S4-03-fb111684",
       "scenario": "S4-03",
       "model": "qwen/qwen3.8-27b",
       "syntax": "PASS",
@@ -1006,7 +1004,7 @@
       ]
     },
     {
-      "request_id": "S4-04-019e8107",
+      "request_id": "S4-04-4b4eaeca",
       "scenario": "S4-04",
       "model": "openai/gpt-oss-120b",
       "syntax": "PASS",
@@ -1116,7 +1114,7 @@
       ]
     },
     {
-      "request_id": "S4-04-019e8107",
+      "request_id": "S4-04-4b4eaeca",
       "scenario": "S4-04",
       "model": "openai/gpt-oss-20b",
       "syntax": "PASS",
@@ -1226,7 +1224,7 @@
       ]
     },
     {
-      "request_id": "S4-04-019e8107",
+      "request_id": "S4-04-4b4eaeca",
       "scenario": "S4-04",
       "model": "qwen/qwen3.8-27b",
       "syntax": "PASS",
@@ -1336,18 +1334,16 @@
       ]
     },
     {
-      "request_id": "S4-05-41064516",
+      "request_id": "S4-05-d5b01986",
       "scenario": "S4-05",
       "model": "openai/gpt-oss-120b",
       "syntax": "PASS",
-      "logic": "FAIL",
-      "error_class": "LOGIC",
-      "decision": "FIX",
-      "passed": 11,
+      "logic": "PASS",
+      "error_class": "NONE",
+      "decision": "ACCEPT",
+      "passed": 12,
       "total": 12,
-      "failures": [
-        "zero: expected 0, got ValueError"
-      ],
+      "failures": [],
       "cases": [
         {
           "name": "below_1m",
@@ -1434,8 +1430,8 @@
           "order_value": 0,
           "order_date": "15/03/2027",
           "expected": 0,
-          "got": "ValueError",
-          "ok": false
+          "got": 0,
+          "ok": true
         },
         {
           "name": "negative",
@@ -1448,19 +1444,16 @@
       ]
     },
     {
-      "request_id": "S4-05-41064516",
+      "request_id": "S4-05-d5b01986",
       "scenario": "S4-05",
       "model": "openai/gpt-oss-20b",
       "syntax": "PASS",
-      "logic": "FAIL",
-      "error_class": "LOGIC",
-      "decision": "FIX",
-      "passed": 10,
+      "logic": "PASS",
+      "error_class": "NONE",
+      "decision": "ACCEPT",
+      "passed": 12,
       "total": 12,
-      "failures": [
-        "holiday_5m: expected 750000, got 500000",
-        "holiday_cap_18: expected 1800000, got 1500000"
-      ],
+      "failures": [],
       "cases": [
         {
           "name": "below_1m",
@@ -1531,16 +1524,16 @@
           "order_value": 5000000,
           "order_date": "01/05/2027",
           "expected": 750000,
-          "got": 500000,
-          "ok": false
+          "got": 750000,
+          "ok": true
         },
         {
           "name": "holiday_cap_18",
           "order_value": 10000000,
           "order_date": "02/09/2027",
           "expected": 1800000,
-          "got": 1500000,
-          "ok": false
+          "got": 1800000,
+          "ok": true
         },
         {
           "name": "zero",
@@ -1561,7 +1554,7 @@
       ]
     },
     {
-      "request_id": "S4-05-41064516",
+      "request_id": "S4-05-d5b01986",
       "scenario": "S4-05",
       "model": "qwen/qwen3.8-27b",
       "syntax": "PASS",
@@ -1671,18 +1664,16 @@
       ]
     },
     {
-      "request_id": "S4-06-9ed13537",
+      "request_id": "S4-06-44872d0a",
       "scenario": "S4-06",
       "model": "openai/gpt-oss-120b",
       "syntax": "PASS",
-      "logic": "FAIL",
-      "error_class": "LOGIC",
-      "decision": "FIX",
-      "passed": 11,
+      "logic": "PASS",
+      "error_class": "NONE",
+      "decision": "ACCEPT",
+      "passed": 12,
       "total": 12,
-      "failures": [
-        "zero: expected 0, got ValueError"
-      ],
+      "failures": [],
       "cases": [
         {
           "name": "below_1m",
@@ -1769,8 +1760,8 @@
           "order_value": 0,
           "order_date": "15/03/2027",
           "expected": 0,
-          "got": "ValueError",
-          "ok": false
+          "got": 0,
+          "ok": true
         },
         {
           "name": "negative",
@@ -1783,7 +1774,7 @@
       ]
     },
     {
-      "request_id": "S4-06-9ed13537",
+      "request_id": "S4-06-44872d0a",
       "scenario": "S4-06",
       "model": "openai/gpt-oss-20b",
       "syntax": "PASS",
@@ -1893,7 +1884,7 @@
       ]
     },
     {
-      "request_id": "S4-06-9ed13537",
+      "request_id": "S4-06-44872d0a",
       "scenario": "S4-06",
       "model": "qwen/qwen3.8-27b",
       "syntax": "PASS",
@@ -2003,16 +1994,18 @@
       ]
     },
     {
-      "request_id": "S4-07-33eb8786",
+      "request_id": "S4-07-3c9f1516",
       "scenario": "S4-07",
       "model": "openai/gpt-oss-120b",
       "syntax": "PASS",
-      "logic": "PASS",
-      "error_class": "NONE",
-      "decision": "ACCEPT",
-      "passed": 12,
+      "logic": "FAIL",
+      "error_class": "LOGIC",
+      "decision": "FIX",
+      "passed": 11,
       "total": 12,
-      "failures": [],
+      "failures": [
+        "zero: expected 0, got ValueError"
+      ],
       "cases": [
         {
           "name": "below_1m",
@@ -2099,8 +2092,8 @@
           "order_value": 0,
           "order_date": "15/03/2027",
           "expected": 0,
-          "got": 0,
-          "ok": true
+          "got": "ValueError",
+          "ok": false
         },
         {
           "name": "negative",
@@ -2113,7 +2106,7 @@
       ]
     },
     {
-      "request_id": "S4-07-33eb8786",
+      "request_id": "S4-07-3c9f1516",
       "scenario": "S4-07",
       "model": "openai/gpt-oss-20b",
       "syntax": "PASS",
@@ -2223,7 +2216,7 @@
       ]
     },
     {
-      "request_id": "S4-07-33eb8786",
+      "request_id": "S4-07-3c9f1516",
       "scenario": "S4-07",
       "model": "qwen/qwen3.8-27b",
       "syntax": "PASS",

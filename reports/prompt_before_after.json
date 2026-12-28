@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2026-12-28T07:12:31+00:00",
+  "generated_at_utc": "2026-12-28T09:15:09+00:00",
   "command": "safe-ai-pipeline compare",
   "retries": 0,
   "runs": [
@@ -154,6 +154,56 @@
       "model": "openai/gpt-oss-120b",
       "json_ok": false,
       "error_types": [
+        "syntax"
+      ],
+      "qa_passed": 0,
+      "qa_total": 12,
+      "decision": "REJECT"
+    },
+    {
+      "scenario": "S4-03",
+      "task": "debug",
+      "version": "0.1",
+      "model": "openai/gpt-oss-20b",
+      "json_ok": false,
+      "error_types": [
+        "syntax"
+      ],
+      "qa_passed": 0,
+      "qa_total": 12,
+      "decision": "REJECT"
+    },
+    {
+      "scenario": "S4-03",
+      "task": "debug",
+      "version": "0.1",
+      "model": "qwen/qwen3.8-27b",
+      "json_ok": false,
+      "error_types": [
+        "syntax"
+      ],
+      "qa_passed": 0,
+      "qa_total": 12,
+      "decision": "REJECT"
+    },
+    {
+      "scenario": "S4-03",
+      "task": "debug",
+      "version": "1.0",
+      "model": "openai/gpt-oss-120b",
+      "json_ok": true,
+      "error_types": [],
+      "qa_passed": 12,
+      "qa_total": 12,
+      "decision": "ACCEPT"
+    },
+    {
+      "scenario": "S4-03",
+      "task": "debug",
+      "version": "1.0",
+      "model": "openai/gpt-oss-20b",
+      "json_ok": false,
+      "error_types": [
         "model_error"
       ],
       "qa_passed": 0,
@@ -163,6 +213,30 @@
     {
       "scenario": "S4-03",
       "task": "debug",
+      "version": "1.0",
+      "model": "qwen/qwen3.8-27b",
+      "json_ok": true,
+      "error_types": [],
+      "qa_passed": 12,
+      "qa_total": 12,
+      "decision": "ACCEPT"
+    },
+    {
+      "scenario": "S4-04",
+      "task": "debug",
+      "version": "0.1",
+      "model": "openai/gpt-oss-120b",
+      "json_ok": false,
+      "error_types": [
+        "syntax"
+      ],
+      "qa_passed": 0,
+      "qa_total": 12,
+      "decision": "REJECT"
+    },
+    {
+      "scenario": "S4-04",
+      "task": "debug",
       "version": "0.1",
       "model": "openai/gpt-oss-20b",
       "json_ok": false,
@@ -174,78 +248,6 @@
       "decision": "REJECT"
     },
     {
-      "scenario": "S4-03",
-      "task": "debug",
-      "version": "0.1",
-      "model": "qwen/qwen3.8-27b",
-      "json_ok": false,
-      "error_types": [
-        "syntax"
-      ],
-      "qa_passed": 0,
-      "qa_total": 12,
-      "decision": "REJECT"
-    },
-    {
-      "scenario": "S4-03",
-      "task": "debug",
-      "version": "1.0",
-      "model": "openai/gpt-oss-120b",
-      "json_ok": true,
-      "error_types": [],
-      "qa_passed": 12,
-      "qa_total": 12,
-      "decision": "ACCEPT"
-    },
-    {
-      "scenario": "S4-03",
-      "task": "debug",
-      "version": "1.0",
-      "model": "openai/gpt-oss-20b",
-      "json_ok": true,
-      "error_types": [],
-      "qa_passed": 12,
-      "qa_total": 12,
-      "decision": "ACCEPT"
-    },
-    {
-      "scenario": "S4-03",
-      "task": "debug",
-      "version": "1.0",
-      "model": "qwen/qwen3.8-27b",
-      "json_ok": true,
-      "error_types": [],
-      "qa_passed": 12,
-      "qa_total": 12,
-      "decision": "ACCEPT"
-    },
-    {
-      "scenario": "S4-04",
-      "task": "debug",
-      "version": "0.1",
-      "model": "openai/gpt-oss-120b",
-      "json_ok": false,
-      "error_types": [
-        "syntax"
-      ],
-      "qa_passed": 0,
-      "qa_total": 12,
-      "decision": "REJECT"
-    },
-    {
-      "scenario": "S4-04",
-      "task": "debug",
-      "version": "0.1",
-      "model": "openai/gpt-oss-20b",
-      "json_ok": false,
-      "error_types": [
-        "syntax"
-      ],
-      "qa_passed": 0,
-      "qa_total": 12,
-      "decision": "REJECT"
-    },
-    {
       "scenario": "S4-04",
       "task": "debug",
       "version": "0.1",
@@ -324,7 +326,7 @@
       "model": "qwen/qwen3.8-27b",
       "json_ok": false,
       "error_types": [
-        "syntax"
+        "model_error"
       ],
       "qa_passed": 0,
       "qa_total": 12,
@@ -346,11 +348,13 @@
       "task": "generate",
       "version": "1.0",
       "model": "openai/gpt-oss-20b",
-      "json_ok": true,
-      "error_types": [],
-      "qa_passed": 12,
+      "json_ok": false,
+      "error_types": [
+        "model_error"
+      ],
+      "qa_passed": 0,
       "qa_total": 12,
-      "decision": "ACCEPT"
+      "decision": "REJECT"
     },
     {
       "scenario": "S4-05",
@@ -383,7 +387,7 @@
       "model": "openai/gpt-oss-20b",
       "json_ok": false,
       "error_types": [
-        "model_error"
+        "syntax"
       ],
       "qa_passed": 0,
       "qa_total": 12,
@@ -431,74 +435,74 @@
       "task": "review",
       "version": "1.0",
       "model": "qwen/qwen3.8-27b",
-      "json_ok": false,
-      "error_types": [
-        "model_error"
-      ],
-      "qa_passed": 0,
-      "qa_total": 12,
-      "decision": "REJECT"
-    },
-    {
-      "scenario": "S4-07",
-      "task": "debug",
-      "version": "0.1",
-      "model": "openai/gpt-oss-120b",
-      "json_ok": false,
-      "error_types": [
-        "syntax"
-      ],
-      "qa_passed": 0,
-      "qa_total": 12,
-      "decision": "REJECT"
-    },
-    {
-      "scenario": "S4-07",
-      "task": "debug",
-      "version": "0.1",
-      "model": "openai/gpt-oss-20b",
-      "json_ok": false,
-      "error_types": [
-        "syntax"
-      ],
-      "qa_passed": 0,
-      "qa_total": 12,
-      "decision": "REJECT"
-    },
-    {
-      "scenario": "S4-07",
-      "task": "debug",
-      "version": "0.1",
-      "model": "qwen/qwen3.8-27b",
-      "json_ok": false,
-      "error_types": [
-        "model_error"
-      ],
-      "qa_passed": 0,
-      "qa_total": 12,
-      "decision": "REJECT"
-    },
-    {
-      "scenario": "S4-07",
-      "task": "debug",
-      "version": "1.0",
-      "model": "openai/gpt-oss-120b",
-      "json_ok": true,
-      "error_types": [],
-      "qa_passed": 11,
-      "qa_total": 12,
-      "decision": "FIX"
-    },
-    {
-      "scenario": "S4-07",
-      "task": "debug",
-      "version": "1.0",
-      "model": "openai/gpt-oss-20b",
       "json_ok": true,
       "error_types": [],
       "qa_passed": 12,
       "qa_total": 12,
       "decision": "ACCEPT"
+    },
+    {
+      "scenario": "S4-07",
+      "task": "debug",
+      "version": "0.1",
+      "model": "openai/gpt-oss-120b",
+      "json_ok": false,
+      "error_types": [
+        "syntax"
+      ],
+      "qa_passed": 0,
+      "qa_total": 12,
+      "decision": "REJECT"
+    },
+    {
+      "scenario": "S4-07",
+      "task": "debug",
+      "version": "0.1",
+      "model": "openai/gpt-oss-20b",
+      "json_ok": false,
+      "error_types": [
+        "syntax"
+      ],
+      "qa_passed": 0,
+      "qa_total": 12,
+      "decision": "REJECT"
+    },
+    {
+      "scenario": "S4-07",
+      "task": "debug",
+      "version": "0.1",
+      "model": "qwen/qwen3.8-27b",
+      "json_ok": false,
+      "error_types": [
+        "syntax"
+      ],
+      "qa_passed": 0,
+      "qa_total": 12,
+      "decision": "REJECT"
+    },
+    {
+      "scenario": "S4-07",
+      "task": "debug",
+      "version": "1.0",
+      "model": "openai/gpt-oss-120b",
+      "json_ok": true,
+      "error_types": [],
+      "qa_passed": 11,
+      "qa_total": 12,
+      "decision": "FIX"
+    },
+    {
+      "scenario": "S4-07",
+      "task": "debug",
+      "version": "1.0",
+      "model": "openai/gpt-oss-20b",
+      "json_ok": false,
+      "error_types": [
+        "model_error"
+      ],
+      "qa_passed": 0,
+      "qa_total": 12,
+      "decision": "REJECT"
     },
     {
       "scenario": "S4-07",

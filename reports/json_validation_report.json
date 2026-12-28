@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2026-12-28T07:02:43+00:00",
+  "generated_at_utc": "2026-12-28T08:52:26+00:00",
   "command": "safe-ai-pipeline demo --pace 1",
   "fixtures_detected": "6/6",
   "fixtures": [
@@ -119,8 +119,10 @@
       "ok": true,
       "errors": [],
       "error_types": [],
-      "attempts": 1,
-      "first_error_types": []
+      "attempts": 2,
+      "first_error_types": [
+        "model_error"
+      ]
     },
     {
       "scenario": "S4-02",
@@ -173,10 +175,8 @@
       "ok": true,
       "errors": [],
       "error_types": [],
-      "attempts": 2,
-      "first_error_types": [
-        "model_error"
-      ]
+      "attempts": 1,
+      "first_error_types": []
     },
     {
       "scenario": "S4-04",
@@ -229,10 +229,8 @@
       "ok": true,
       "errors": [],
       "error_types": [],
-      "attempts": 2,
-      "first_error_types": [
-        "model_error"
-      ]
+      "attempts": 1,
+      "first_error_types": []
     },
     {
       "scenario": "S4-06",

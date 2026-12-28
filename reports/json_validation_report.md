@@ -1,6 +1,6 @@
 # Báo cáo JSON Schema
 
-Sinh tự động bởi `safe-ai-pipeline demo --pace 1` lúc 2026-12-28T07:02:43+00:00.
+Sinh tự động bởi `safe-ai-pipeline demo --pace 1` lúc 2026-12-28T08:52:26+00:00.
 
 Tệp mẫu lỗi: phát hiện đúng 6/6.
 
@@ -19,19 +19,19 @@ Tệp mẫu lỗi: phát hiện đúng 6/6.
 | S4-01 | openai/gpt-oss-20b | 1 | - | hợp lệ |
 | S4-01 | qwen/qwen3.8-27b | 1 | - | hợp lệ |
 | S4-02 | openai/gpt-oss-120b | 1 | - | hợp lệ |
-| S4-02 | openai/gpt-oss-20b | 1 | - | hợp lệ |
+| S4-02 | openai/gpt-oss-20b | 2 | model_error | hợp lệ |
 | S4-02 | qwen/qwen3.8-27b | 1 | - | hợp lệ |
 | S4-03 | openai/gpt-oss-120b | 1 | - | hợp lệ |
 | S4-03 | openai/gpt-oss-20b | 1 | - | hợp lệ |
 | S4-03 | qwen/qwen3.8-27b | 1 | - | hợp lệ |
 | S4-04 | openai/gpt-oss-120b | 1 | - | hợp lệ |
-| S4-04 | openai/gpt-oss-20b | 2 | model_error | hợp lệ |
+| S4-04 | openai/gpt-oss-20b | 1 | - | hợp lệ |
 | S4-04 | qwen/qwen3.8-27b | 1 | - | hợp lệ |
 | S4-05 | openai/gpt-oss-120b | 1 | - | hợp lệ |
 | S4-05 | openai/gpt-oss-20b | 1 | - | hợp lệ |
 | S4-05 | qwen/qwen3.8-27b | 1 | - | hợp lệ |
 | S4-06 | openai/gpt-oss-120b | 1 | - | hợp lệ |
-| S4-06 | openai/gpt-oss-20b | 2 | model_error | hợp lệ |
+| S4-06 | openai/gpt-oss-20b | 1 | - | hợp lệ |
 | S4-06 | qwen/qwen3.8-27b | 1 | - | hợp lệ |
 | S4-07 | openai/gpt-oss-120b | 1 | - | hợp lệ |
 | S4-07 | openai/gpt-oss-20b | 1 | - | hợp lệ |
