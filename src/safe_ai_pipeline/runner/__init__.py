@@ -1,8 +1,9 @@
 """Bước 5: Model Runner, gọi cùng một prompt trên >= 2 model để so sánh.
 
-Tên model có dạng <provider>:<model>:
+Tên model:
+- <model-id>          model của LLM API mặc định (LLM_BASE_URL, LLM_API_KEY trong .env hoặc biến môi trường)
+- <tên>:<model-id>    model của provider khai báo ở [providers.<tên>] trong llm_config.toml
 - mock:<tên>          câu trả lời có sẵn trong samples/mock_models.json, chạy offline cho test và demo
-- <provider>:<model>  LLM API khai báo trong llm_config.toml, ví dụ groq:openai/gpt-oss-120b
 """
 
 from concurrent.futures import ThreadPoolExecutor
@@ -53,16 +54,13 @@ def _call_mock(name: str, prompt: BuiltPrompt) -> tuple[str, int | None, int | N
 
 def run_model(prompt: BuiltPrompt, model: str) -> ModelOutput:
     """Gọi một model. Lỗi được ghi vào ModelOutput.error, không raise."""
-    provider, _, name = model.partition(":")
     start = time.monotonic()
     try:
-        if provider == "mock":
-            raw, tin, tout = _call_mock(name, prompt)
+        if is_mock(model):
+            raw, tin, tout = _call_mock(model.removeprefix("mock:"), prompt)
         else:
-            providers = api.load_providers()
-            if provider not in providers:
-                raise RuntimeError(f"unknown provider {provider!r} (not in llm_config.toml)")
-            raw, tin, tout = api.chat(providers[provider], name, prompt.text)
+            _, cfg, model_id = api.resolve(model)
+            raw, tin, tout = api.chat(cfg, model_id, prompt.text)
         error = None
     except Exception as e:  # noqa: BLE001 - mọi lỗi của một model đều ghi lại, model khác vẫn chạy
         raw, tin, tout, error = "", None, None, _short(f"{type(e).__name__}: {e}")

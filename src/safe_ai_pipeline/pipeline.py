@@ -40,7 +40,7 @@ def prompt_variables(template: PromptTemplate) -> dict[str, str]:
 
 def attribution(model: str, task: str, template: PromptTemplate) -> dict:
     return {
-        "tool": "mock model (offline)" if model.startswith("mock:") else f"LLM API ({model.partition(':')[0]})",
+        "tool": "mock model (offline)" if model.startswith("mock:") else "LLM API",
         "model": model,
         "purpose": _PURPOSE[task],
         "prompt_version": f"{template.template_id} v{template.version}",

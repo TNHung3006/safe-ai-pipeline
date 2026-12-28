@@ -14,13 +14,13 @@ uv run pytest -q
 ```
 
 - Xác nhận toàn bộ test (`guard`, `redact`, `audit`, `prompt`, `runner`, `api`, `validator`, `qa`, `pipeline`) đều **passed**.
-- Nếu demo bằng LLM API: `cp llm_config.example.toml llm_config.toml`, đặt `GROQ_API=...` trong `.env`, chạy `uv run safe-ai-pipeline models` để kiểm cấu hình và key.
+- Nếu demo bằng LLM API: `cp .env.example .env`, điền `LLM_BASE_URL`, `LLM_API_KEY`, `LLM_MODELS`, rồi chạy `uv run safe-ai-pipeline models` để kiểm kết nối và model.
 
 ---
 
 ## 2. Lệnh chạy demo (1 lệnh cho cả 4 tình huống)
 
-- **LLM API (các model trong `llm_config.toml`):**
+- **LLM API (các model trong `LLM_MODELS`):**
   ```bash
   uv run safe-ai-pipeline demo
   ```

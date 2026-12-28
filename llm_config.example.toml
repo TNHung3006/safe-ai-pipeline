@@ -1,25 +1,22 @@
-# Cấu hình LLM API cho bước 5 (Model Runner).
-# Cách dùng: cp llm_config.example.toml llm_config.toml (llm_config.toml nằm trong .gitignore), rồi sửa.
+# Tùy chọn. Cấu hình thông thường chỉ cần .env (xem .env.example).
+# Dùng tệp này để ghi cấu hình cố định, hoặc để so sánh model của nhiều nhà cung cấp:
+#   cp llm_config.example.toml llm_config.toml     (llm_config.toml nằm trong .gitignore)
+# Biến môi trường LLM_* và .env được ưu tiên hơn tệp này.
 
-# Model mặc định cho demo, run, compare: tối thiểu 2, dạng "<provider>:<model-id>".
-# Xem model-id mà provider đang có: uv run safe-ai-pipeline models --remote groq
-models = ["groq:openai/gpt-oss-120b", "groq:openai/gpt-oss-20b", "groq:qwen/qwen3.8-27b"]
+# Danh sách model mặc định, thay cho LLM_MODELS
+# models = ["model-a", "model-b", "second:model-c"]
 
-# Mỗi mục [providers.<tên>] là một LLM API chuẩn OpenAI-compatible (POST <base_url>/chat/completions).
-# api_key: điền key trực tiếp, hoặc ghi "${TEN_BIEN}" để lấy từ biến môi trường hoặc tệp .env ở gốc repo.
-# Không commit tệp có key thật.
-
-[providers.groq]
-base_url = "https://api.groq.com/openai/v1"
-api_key = "${GROQ_API}"
-temperature = 0
-max_tokens = 4096
-timeout_s = 120
-
-# Ví dụ server LLM chạy local, tương thích OpenAI, không cần key:
-# [providers.local]
-# base_url = "http://127.0.0.1:8080/v1"
-# api_key = ""
-# temperature = 0
+# LLM API mặc định, thay cho LLM_BASE_URL, LLM_API_KEY, ...
+[llm]
+# base_url = "https://<host>/v1"
+# Ghi ${TÊN_BIẾN} để lấy key từ biến môi trường hoặc .env, không ghi key thật vào tệp
+# api_key = "${MY_PROVIDER_KEY}"
 # max_tokens = 4096
-# timeout_s = 300
+# temperature = 0
+# timeout_s = 120
+
+# Nhà cung cấp thứ hai; model của nó ghi là "<tên>:<model-id>", ví dụ "second:model-c"
+# [providers.second]
+# base_url = "https://<host-2>/v1"
+# api_key = "${SECOND_PROVIDER_KEY}"
+# headers = { "X-Extra-Header" = "value" }

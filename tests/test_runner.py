@@ -18,13 +18,13 @@ def test_run_models_needs_two_different_models():
 def test_run_models_keeps_order_and_records_errors_without_raising():
     outs = run_models(P, ["mock:buggy", "nope:x", "mock:correct"])
     assert [o.model for o in outs] == ["mock:buggy", "nope:x", "mock:correct"]
-    assert outs[1].error and "unknown provider" in outs[1].error and outs[1].raw_text == ""
+    assert outs[1].error and "LLM_BASE_URL is not set" in outs[1].error and outs[1].raw_text == ""
     assert outs[0].error is None and outs[0].raw_text.startswith("{")
 
 
 def test_unknown_mock_and_unconfigured_provider_are_errors():
     assert "unknown mock model" in run_model(P, "mock:ghost").error
-    assert "not in llm_config.toml" in run_model(P, "nowhere:model").error
+    assert "LLM_BASE_URL is not set" in run_model(P, "nowhere:model").error
 
 
 def test_model_output_dict_has_no_raw_text():

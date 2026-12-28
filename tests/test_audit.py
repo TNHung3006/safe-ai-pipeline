@@ -17,11 +17,11 @@ def test_record_audit_writes_jsonl_and_strips_sensitive_text(tmp_path):
         "redaction": {"status": "REDACTED", "findings": [{"kind": "email", "placeholder": "[EMAIL_REDACTED]", "count": 1}], "blocked_reasons": []},
         "prompt": {"template_id": "generate_discount", "version": "v1.0"},
         "models": [
-            {"model": "groq:qwen/qwen3.8-27b", "latency_ms": 1200, "error": None, "raw_text": "RAW_MODEL_OUTPUT_MUST_NOT_BE_LOGGED"}
+            {"model": "model-a", "latency_ms": 1200, "error": None, "raw_text": "RAW_MODEL_OUTPUT_MUST_NOT_BE_LOGGED"}
         ],
         "validation": {"ok": True, "errors": [], "attempts": 1},
         "qa": {"decision": "ACCEPT", "passed": 7, "total": 7},
-        "ai_attribution": {"tool": "LLM API (groq)", "purpose": "generate discount function", "human_edits": "reviewed and verified tests"},
+        "ai_attribution": {"tool": "LLM API", "purpose": "generate discount function", "human_edits": "reviewed and verified tests"},
     }
 
     log_path_str = record_audit(event, reports_dir=str(tmp_path))
