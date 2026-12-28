@@ -108,7 +108,7 @@ def run_cases(code: str) -> tuple[list[dict] | None, str | None]:
 def evaluate(task: str, data: dict | None) -> QAResult:
     """data là JSON đã qua validator; None nghĩa là đầu ra không hợp lệ sau khi đã retry."""
     if data is None:
-        return _reject("output is not valid JSON for the schema after retries")
+        return _reject("output failed JSON Schema validation")
     if data.get("task") != task:
         return _reject(f"task mismatch: expected {task}, got {data.get('task')}")
     code = data.get("code", "")

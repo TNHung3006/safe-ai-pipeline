@@ -22,11 +22,9 @@ def test_run_models_keeps_order_and_records_errors_without_raising():
     assert outs[0].error is None and outs[0].raw_text.startswith("{")
 
 
-def test_unknown_mock_and_missing_cli_are_errors(monkeypatch):
+def test_unknown_mock_and_unconfigured_provider_are_errors():
     assert "unknown mock model" in run_model(P, "mock:ghost").error
-    monkeypatch.setattr("shutil.which", lambda name: None)
-    assert "not found" in run_model(P, "cli_a:any").error
-    assert "not found" in run_model(P, "cli_b:any").error
+    assert "not in llm_config.toml" in run_model(P, "nowhere:model").error
 
 
 def test_model_output_dict_has_no_raw_text():

@@ -42,11 +42,35 @@ def config_path() -> Path:
     return local if local.exists() else ROOT / "llm_config.example.toml"
 
 
-def load_providers(path: Path | None = None) -> dict[str, dict]:
+def load_config(path: Path | None = None) -> dict:
     path = path or config_path()
     if not path.exists():
         return {}
-    return tomllib.loads(path.read_text(encoding="utf-8")).get("providers", {})
+    return tomllib.loads(path.read_text(encoding="utf-8"))
+
+
+def load_providers(path: Path | None = None) -> dict[str, dict]:
+    return load_config(path).get("providers", {})
+
+
+def default_models(path: Path | None = None) -> list[str]:
+    return list(load_config(path).get("models", []))
+
+
+def check_models(models: list[str]) -> list[str]:
+    """Kiểm trước khi chạy: provider có trong cấu hình và key đã đặt. Trả về danh sách lỗi."""
+    providers, problems = load_providers(), []
+    for provider in dict.fromkeys(m.partition(":")[0] for m in models):  # mỗi provider báo một lần
+        if provider == "mock":
+            continue
+        if provider not in providers:
+            problems.append(f"provider '{provider}' chưa khai báo trong {config_path().name}")
+            continue
+        try:
+            resolve_key(providers[provider].get("api_key", ""))
+        except RuntimeError as e:
+            problems.append(f"provider '{provider}': {e}")
+    return problems
 
 
 def resolve_key(raw: str) -> str:
@@ -103,9 +127,13 @@ def _request(cfg: dict, path: str, body: dict | None) -> dict:
 
 def chat(cfg: dict, model: str, prompt: str) -> tuple[str, int | None, int | None]:
     body = {"model": model, "messages": [{"role": "user", "content": prompt}],
-            "temperature": cfg.get("temperature", 0), "max_tokens": cfg.get("max_tokens", 2048)}
+            "temperature": cfg.get("temperature", 0), "max_tokens": cfg.get("max_tokens", 4096)}
     data = _request(cfg, "/chat/completions", body)
-    text = data["choices"][0]["message"].get("content") or ""
+    choice = data["choices"][0]
+    if choice.get("finish_reason") == "length":
+        # Hết max_tokens (thường do phần suy luận dài): đầu ra bị cắt, không phải lỗi định dạng của model
+        raise RuntimeError(f"output truncated at max_tokens={body['max_tokens']}")
+    text = choice["message"].get("content") or ""
     usage = data.get("usage") or {}
     return text, usage.get("prompt_tokens"), usage.get("completion_tokens")
 
@@ -114,4 +142,5 @@ def list_models(cfg: dict) -> list[str]:
     return sorted(m["id"] for m in _request(cfg, "/models", None).get("data", []))
 
 
-__all__ = ["chat", "config_path", "list_models", "load_dotenv", "load_providers", "resolve_key"]
+__all__ = ["chat", "check_models", "config_path", "default_models", "list_models", "load_config", "load_dotenv",
+           "load_providers", "resolve_key"]
