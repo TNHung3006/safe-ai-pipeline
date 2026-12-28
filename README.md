@@ -1,36 +1,66 @@
 # Safe AI Coding Assistant Pipeline
 
-CLI pipeline nhận yêu cầu coding (`generate`, `debug`, `review`), đi qua lớp kiểm soát an toàn đầu vào, prompt chuẩn hóa có version, so sánh ít nhất 2 model, validate JSON Schema có retry, QA/QC theo bài toán tính chiết khấu và tự động sinh audit log truy vết.
+CLI nhận yêu cầu coding (`generate`, `debug`, `review`), cho đi qua kiểm soát an toàn đầu vào, prompt chuẩn hóa có version, gọi và so sánh ít nhất 2 model qua LLM API, kiểm JSON Schema có retry, QA/QC bằng test oracle của bài toán chiết khấu, rồi ghi audit log. Mỗi đầu ra nhận một quyết định `ACCEPT` / `FIX` / `REJECT`.
+
+Bài toán dùng chung: tính chiết khấu đơn hàng. Dưới 1 triệu 0%; 1 đến dưới 5 triệu 5%; 5 đến dưới 10 triệu 10%; từ 10 triệu 15%. Ngày lễ 01/01, 30/04, 01/05, 02/09 cộng 5% nếu đơn từ 1 triệu. Trần 18%, làm tròn xuống đến đồng, giá trị âm báo lỗi. Toàn bộ dữ liệu là mock.
 
 ---
 
-## 1. Cài đặt & Chạy bằng `uv`
+## 1. Cài đặt và chạy
 
 Yêu cầu: Python `>= 3.12` và [`uv`](https://docs.astral.sh/uv/).
 
 ```bash
-# Cài đặt môi trường ảo và dependencies từ pyproject.toml / uv.lock
-uv sync
-
-# Chạy toàn bộ bộ kiểm thử tự động (offline)
-uv run pytest -v
-
-# Chạy demo 4 tình huống (safe / redacted / blocked + review) bằng model mock, sinh reports/mock/
-uv run safe-ai-pipeline demo
-
-# Gọi LLM API ngoài: tạo cấu hình, đặt key trong .env (cả hai tệp đều nằm trong .gitignore)
-cp llm_config.example.toml llm_config.toml
-echo 'GROQ_API=<key của bạn>' >> .env
-
-# Chạy demo với model thật (LLM API)
-uv run safe-ai-pipeline demo --models cli_a:model-a,cli_b:model-b,groq:openai/gpt-oss-120b,groq:qwen/qwen3.8-27b
+uv sync                          # cài môi trường từ pyproject.toml / uv.lock
+uv run pytest                    # chạy bộ test tự động (offline, không cần key)
+uv run safe-ai-pipeline demo     # chạy 4 tình huống mẫu và sinh báo cáo
 ```
 
-Xem kịch bản trình diễn chi tiết 3–5 phút tại [docs/demo.md](docs/demo.md) và Product Backlog tại [docs/backlog.md](docs/backlog.md).
+Chưa cấu hình LLM API thì `demo` tự chạy bằng model giả (offline) và in thông báo; báo cáo khi đó ghi vào `reports/mock/` để không ghi đè bằng chứng trong `reports/`.
+
+Để gọi LLM API:
+
+```bash
+cp llm_config.example.toml llm_config.toml     # llm_config.toml nằm trong .gitignore
+echo 'GROQ_API=<key của bạn>' >> .env           # .env nằm trong .gitignore
+uv run safe-ai-pipeline models                 # kiểm cấu hình và key
+uv run safe-ai-pipeline demo                   # chạy bằng các model trong llm_config.toml
+```
+
+Kịch bản demo 3-5 phút: [docs/demo.md](docs/demo.md). Backlog: [docs/backlog.md](docs/backlog.md). Nhật ký review chéo: [docs/peer_review.md](docs/peer_review.md).
 
 ---
 
-## 2. Kiến trúc Pipeline (8 bước)
+## 2. Lệnh CLI
+
+| Lệnh | Việc làm |
+| :--- | :--- |
+| `safe-ai-pipeline demo` | Chạy 4 tình huống: `safe_generate`, `redacted_debug`, `blocked_debug`, `safe_review`; sinh báo cáo so sánh model, QA, JSON, redaction |
+| `safe-ai-pipeline run TASK FILE` | Chạy một yêu cầu; `TASK` là `generate`, `debug` hoặc `review`. Ví dụ: `run debug samples/requests/debug_discount_redacted.txt` |
+| `safe-ai-pipeline compare` | Chạy prompt v0.1 (before) và v1.0 (after) trên cùng đầu vào, không retry; sinh `prompt_before_after` |
+| `safe-ai-pipeline check FILE` | Kiểm một tệp đầu ra của model theo JSON Schema |
+| `safe-ai-pipeline prompts` | Liệt kê Prompt Library |
+| `safe-ai-pipeline models` | Xem model mặc định, provider, và báo lỗi nếu thiếu key; `models --remote groq` hỏi API danh sách model-id |
+
+Tùy chọn của `demo`, `run`, `compare`: `--mock` (model giả, offline), `--models a,b` (thay model mặc định), `--reports-dir DIR`; `demo` và `run` có thêm `--max-retries N` (mặc định 1). Xem chi tiết: `safe-ai-pipeline <lệnh> -h`.
+
+Mỗi yêu cầu được in theo bước:
+
+```text
+redacted_debug  (task debug, samples/requests/debug_discount_redacted.txt)
+  [1]   Input Guard  OK, 154/2000 token
+  [2]   Redact       REDACTED: đã che email x1, api_key x1
+  [3-4] Prompt       debug v1.0
+  [5-7] Model, JSON Schema, QA
+        model         thời gian  JSON                           QA  quyết định
+        mock:correct       0.0s  hợp lệ                      12/12  ACCEPT
+        mock:buggy         0.0s  hợp lệ                      11/12  FIX (holiday_cap_18: expected 1800000, got 2000000)
+  [8]   Audit        đã ghi 2 bản ghi
+```
+
+---
+
+## 3. Kiến trúc pipeline (8 bước)
 
 ```text
 Developer Request (CLI: generate / debug / review)
@@ -45,7 +75,7 @@ Developer Request (CLI: generate / debug / review)
 [3–4] Prompt Builder & Library    ─► Khung Role / Context / Task + delimiters (≥ 3 templates có version)
   │
   ▼
-[5] Model Runner (S2)             ─► Chạy & so sánh ≥ 2 models (latency, output, error isolation)
+[5] Model Runner (S2)             ─► Gọi LLM API, chạy & so sánh ≥ 2 models (latency, output, lỗi riêng từng model)
   │
   ▼
 [6] Structured Output & Validator ─► Kiểm tra JSON Schema (syntax, missing field, enum, length)
@@ -59,25 +89,16 @@ Developer Request (CLI: generate / debug / review)
 
 ---
 
-## 3. Ánh xạ Bước Pipeline ↔ Session (S1–S9)
+## 4. Ánh xạ bước pipeline và session (S1-S9)
 
 | Bước Pipeline | Session | Module / Thư mục | Thành phần tái sử dụng |
-| :--- | :--- | :--- | :--- |
-| 0. Requirement & Backlog | Foundation | `docs/backlog.md` | User stories, AC, so sánh approaches |
-| 1. Input Guard | S1 | `src/safe_ai_pipeline/guard/` | Kiểm tra rỗng, ước lượng token/context |
-| 2. Classify & Redact | S3, S4 | `src/safe_ai_pipeline/redact/` | 10 mẫu mock S4, `SAFE / REDACTED / BLOCKED` |
-| 3. Prompt Builder | S7 | `src/safe_ai_pipeline/prompt/` | Cấu trúc Role / Context / Task + delimiters |
-| 4. Prompt Library | S8 | `prompts/` | ≥ 3 versioned templates + before/after |
-| 5. Model Runner | S2 | `src/safe_ai_pipeline/runner/` | So sánh ≥ 2 models (hỗ trợ `mock:` và model thật) |
-| 6. Structured Output | S9 | `src/safe_ai_pipeline/validator/`, `schemas/` | JSON Schema validator bắt 4 lỗi + retry |
-| 7. QA/QC Gate | S5, S6 | `src/safe_ai_pipeline/qa/` | Test Oracle chiết khấu (12 ca, đủ các mốc của đề) + `ACCEPT/FIX/REJECT` |
-| 8. Audit & Attribution | S3 | `src/safe_ai_pipeline/audit/`, `reports/` | `audit_log.jsonl`, `audit_summary.json`, `redaction_report.json` |
+| :
 
 ---
 
-## 4. Chi tiết các module chính
+## 5. Chi tiết module
 
-### 4.1. Input Guard, Redaction & Audit (`guard`, `redact`, `audit`)
+### 5.1. Input Guard, Redaction & Audit (`guard`, `redact`, `audit`)
 - **`guard.check_input(text, max_tokens=2000)`:** Kiểm tra input rỗng, `max_tokens <= 0` và ước lượng token cho cả tiếng Việt lẫn tiếng Anh, trả về `GuardResult`.
 - **`redact.classify_and_redact(text)`:**
   - **`BLOCKED` (dừng pipeline ngay, `sanitized_text=""`):** PEM private key, DB connection URI chứa credentials, AWS access key (`AKIA...`), nhãn `CONFIDENTIAL`/`TOP SECRET`, CCCD/CMND, số thẻ thanh toán 13–19 chữ số (viết liền hoặc có dấu cách/gạch).
@@ -86,49 +107,15 @@ Developer Request (CLI: generate / debug / review)
   - Đã kiểm chứng `10/10` mẫu mock S4 tại `samples/s4_redaction_samples.json` và tự xuất bằng chứng ra `reports/redaction_report.json`.
 - **`audit.record_audit(event, reports_dir="reports")`:** Ghi JSONL vào `reports/audit_log.jsonl` và tổng hợp `reports/audit_summary.json`. Tự động loại bỏ đệ quy các khóa cấm (`raw_text`, `original_text`, `text`, `secret`, `password`, `token`, `api_key`), hỗ trợ khóa không phải chuỗi, và quét redact mọi giá trị chuỗi để không làm rò secret vào log.
 
-### 4.2. CLI Usage
+### 5.2. Model Runner và cấu hình LLM API (`runner`)
 
-Mọi lệnh chạy từ gốc repo. `--models` nhận danh sách cách nhau bởi dấu phẩy, tối thiểu 2 model khác nhau.
+- `run_models(prompt, models)` gọi song song cùng một prompt trên các model (tối thiểu 2 model khác nhau). Model lỗi được ghi vào `error`, model khác vẫn chạy.
+- Tên model có dạng `<provider>:<model-id>`. Provider khai báo trong `llm_config.toml`, chuẩn OpenAI-compatible chat completions (`POST <base_url>/chat/completions`), nên dùng được cho LLM API trên cloud hoặc server LLM chạy local. `mock:<tên>` là model giả đọc câu trả lời có sẵn trong `samples/mock_models.json`.
+- Danh sách model mặc định nằm ở khóa `models` của `llm_config.toml`. Bản mẫu dùng 3 model của Groq: `openai/gpt-oss-120b`, `openai/gpt-oss-20b`, `qwen/qwen3.8-27b`.
+- `api_key` ghi key trực tiếp hoặc `"${GROQ_API}"` để lấy từ biến môi trường; pipeline tự nạp `.env` ở gốc repo, không ghi đè biến đã có. Trước khi chạy, CLI kiểm provider và key, thiếu thì báo rõ.
+- Lỗi 429 và 5xx được chờ theo `Retry-After` rồi gọi lại tối đa 4 lần. Thông báo lỗi không chứa key và mã tài khoản (`org_...`).
 
-```bash
-uv run safe-ai-pipeline demo                  # 4 tình huống (safe, redacted, blocked, review) bằng model mock, sinh reports/mock/
-uv run safe-ai-pipeline demo --models cli_a:model-a,cli_b:model-b,groq:openai/gpt-oss-120b,groq:qwen/qwen3.8-27b
-uv run safe-ai-pipeline run --task debug --input samples/requests/debug_discount_redacted.txt --models mock:correct,mock:buggy
-uv run safe-ai-pipeline compare-prompts --models groq:openai/gpt-oss-120b,groq:qwen/qwen3.8-27b   # before/after v0.1 và v1.0
-uv run safe-ai-pipeline validate samples/json_fixtures/enum_error.json   # kiểm một tệp đầu ra theo schema
-uv run safe-ai-pipeline templates             # liệt kê Prompt Library
-uv run safe-ai-pipeline api-models groq       # liệt kê model của provider trong llm_config.toml
-```
-
-| Dạng tên model | Nguồn |
-| :--- | :--- |
-| `mock:correct`, `mock:buggy`, `mock:fence_then_ok`, `mock:invalid` | Câu trả lời có sẵn trong `samples/mock_models.json`, chạy offline cho test và demo |
-| `cli_a:<model>` | CLI A, mỗi lần gọi chạy trong thư mục tạm trống |
-| `cli_b:<model>` | CLI B, sandbox chỉ đọc, thư mục tạm trống |
-| `<provider>:<model>` | LLM API ngoài khai báo trong `llm_config.toml`, chuẩn OpenAI-compatible chat completions |
-
-**Cấu hình LLM API ngoài:**
-
-```bash
-cp llm_config.example.toml llm_config.toml    # llm_config.toml nằm trong .gitignore
-echo 'GROQ_API=<key của bạn>' >> .env          # .env nằm trong .gitignore
-uv run safe-ai-pipeline api-models groq
-```
-
-Trong `llm_config.toml`, `api_key` có thể ghi key trực tiếp hoặc ghi `"${GROQ_API}"` để lấy từ biến môi trường. Pipeline tự nạp `.env` ở gốc repo, không ghi đè biến đã có. Lỗi 429 và 5xx được chờ theo `Retry-After` rồi gọi lại tối đa 4 lần. Thông báo lỗi HTTP không chứa key và mã tài khoản (`org_...`). Thêm provider khác (OpenAI, OpenRouter, server LLM chạy local) bằng một mục `[providers.<tên>]` mới với `base_url` riêng.
-
-Mỗi tình huống in một dòng cho từng bước:
-
-```text
-== redacted_debug   task=debug
-guard    ok        tokens=154/2000
-redact   REDACTED  emailx1,api_keyx1
-prompt   debug v1.0
-model    mock:correct  0.0s  json=ok  attempts=1  first_errors=-  qa=12/12  ACCEPT
-model    mock:buggy    0.0s  json=ok  attempts=1  first_errors=-  qa=11/12  FIX
-```
-
-### 4.3. Prompt Library
+### 5.3. Prompt Library
 
 | Template | Version | Giai đoạn | Nội dung |
 | :--- | :--- | :--- | :--- |
@@ -139,16 +126,16 @@ model    mock:buggy    0.0s  json=ok  attempts=1  first_errors=-  qa=11/12  FIX
 
 - Mục lục ở `prompts/library.json`; `load_template(task)` lấy bản mới nhất, `load_template(task, "0.1")` lấy bản cũ.
 - Biến của v1.0: `{{request}}` (chỉ nhận `sanitized_text` từ redact), `{{business_rules}}` (`prompts/context/discount_rules.txt`), `{{output_schema}}` (`schemas/coding_output.schema.json`). `build_prompt` báo `ValueError` khi thiếu hoặc thừa biến.
-- Bằng chứng before/after: `reports/prompt_before_after.md`, sinh bởi `compare-prompts`, không retry để so lần gọi đầu.
+- Bằng chứng before/after: `reports/prompt_before_after.md`, sinh bởi lệnh `compare`, không retry để so lần gọi đầu.
 
-### 4.4. JSON Schema & Validator
+### 5.4. JSON Schema & Validator
 
 - `schemas/coding_output.schema.json` (Draft 2020-12): 6 trường bắt buộc `task`, `summary`, `language`, `code`, `issues`, `confidence`; `additionalProperties: false`; enum cho `task`, `language`, `severity`, `confidence`; giới hạn độ dài `summary` 300, `code` 6000, mô tả issue 200, tối đa 10 issue.
 - `validate_output(raw_text)` parse nghiêm: toàn bộ đầu ra phải là một JSON object, rào markdown bị tính là lỗi `syntax`. Lỗi được nhóm thành `syntax`, `missing_field`, `enum`, `length` (4 nhóm của đề), thêm `type` và `extra_field`. Thông báo lỗi không chép giá trị của model, vì nó đi vào audit log và prompt retry.
 - `validate_with_retry`: lỗi thì gọi lại model với prompt gốc kèm `<validation_errors>`, tối đa `--max-retries` lần (mặc định 1). Vẫn lỗi thì QA gắn `REJECT`.
 - Bằng chứng: `reports/json_validation_report.md` (6 tệp mẫu trong `samples/json_fixtures/` và lỗi thật của các model).
 
-### 4.5. QA/QC Gate & Discount Test Oracle
+### 5.5. QA/QC Gate & Discount Test Oracle
 
 - Oracle `qa/oracle.py` tính bằng số nguyên (`order_value * rate // 100`), 12 ca:
 
@@ -174,29 +161,53 @@ model    mock:buggy    0.0s  json=ok  attempts=1  first_errors=-  qa=11/12  FIX
 
 ---
 
-## 5. Cấu trúc thư mục
+## 6. Đối chiếu tiêu chí nghiệm thu của đề
+
+| Tiêu chí | Cách đáp ứng | Bằng chứng |
+| :--- | :--- | :--- |
+| Redaction: 10 mẫu S4, Blocked phải dừng | `classify_and_redact` + 10 mẫu mock; BLOCKED dừng trước bước prompt, 0 lần gọi model | `reports/redaction_report.json`, tình huống `blocked_debug`, test `test_blocked_input_never_reaches_a_model` |
+| Prompt: ≥ 3 template có version + before/after | 3 template, mỗi template có v0.1 (before) và v1.0 (after) | `prompts/`, `reports/prompt_before_after.md` |
+| JSON output: 4 lỗi syntax, missing field, enum, length | `validate_output` nhóm lỗi đúng 4 nhóm; sai thì retry giới hạn, vẫn sai thì `REJECT` | `reports/json_validation_report.md` (6/6 tệp mẫu), `tests/test_validator.py` |
+| Business logic: 999.999, 1tr, 5tr, 10tr, holiday, cap 18%, âm | Oracle 12 ca trong `qa/oracle.py`, có kiểm ngược bằng số tính tay | `tests/test_qa.py`, `reports/qa_report.json` (từng ca) |
+| QA/QC: 100% lần chạy có Syntax/Logic + Accept/Fix/Reject | Mọi lần chạy đều qua `qa.evaluate` | `reports/qa_report.md` |
+| Attribution: tool, mục đích, phần người viết/sửa | Khóa `ai_attribution` trong mỗi bản ghi audit; mục 9 | `reports/audit_log.jsonl` |
+| Demo: 3 tình huống safe / redacted / blocked | `safe-ai-pipeline demo` (thêm tình huống review) | `docs/demo.md`, `reports/model_comparison.md` |
+| Pipeline chạy end-to-end bằng 1 lệnh | `uv run safe-ai-pipeline demo` | mục 1 |
+| Bộ test tự động | `uv run pytest`; `uv run pytest --write-report` ghi báo cáo | `tests/`, `reports/test_report.md` |
+| Evidence do pipeline sinh, không viết tay | Mọi tệp trong `reports/` do `demo`, `compare`, `pytest --write-report` sinh | `reports/` |
+
+---
+
+## 7. Kết quả chạy LLM API
+
+<!-- KET_QUA -->
+
+---
+
+## 8. Cấu trúc thư mục
 
 ```text
 safe-ai-pipeline/
 ├── docs/
-│   ├── backlog.md              # Bước 0: User stories, AC, so sánh approaches
-│   └── demo.md                 # Kịch bản demo 3–5 phút (safe / redacted / blocked)
+│   ├── backlog.md              # Bước 0: user story, tiêu chí chấp nhận, so sánh phương án
+│   ├── demo.md                 # Kịch bản demo 3-5 phút
+│   └── peer_review.md          # Nhật ký review chéo
 ├── src/safe_ai_pipeline/
-│   ├── __init__.py             # Entry point CLI (`uv run safe-ai-pipeline`)
+│   ├── __init__.py             # CLI (`uv run safe-ai-pipeline`)
 │   ├── pipeline.py             # Ghép 8 bước, tình huống demo, so sánh prompt
 │   ├── reports.py              # Sinh bằng chứng trong reports/
 │   ├── guard/                  # Bước 1: Input Guard
 │   ├── redact/                 # Bước 2: Classify & Redact
-│   ├── prompt/                 # Bước 3–4: Prompt Builder & Loader
-│   ├── runner/                 # Bước 5: Multi-model Runner (mock, cli_a, cli_b, LLM API qua api.py)
+│   ├── prompt/                 # Bước 3-4: Prompt Builder & Library
+│   ├── runner/                 # Bước 5: Model Runner, api.py gọi LLM API
 │   ├── validator/              # Bước 6: JSON Schema Validator & Retry
-│   ├── qa/                     # Bước 7: Discount Test Oracle & QA/QC Gate
+│   ├── qa/                     # Bước 7: Test Oracle chiết khấu & QA/QC Gate
 │   └── audit/                  # Bước 8: Audit Log & AI Attribution
-├── prompts/                    # Versioned prompt templates (≥ 3), library.json, context/discount_rules.txt
-├── schemas/                    # JSON Schema definitions (coding_output.schema.json)
-├── samples/                    # 100% mock data: S4, requests/, json_fixtures/, mock_models.json, demo_scenarios.json
-├── tests/                      # Automated pytest suite
-├── reports/                    # Bằng chứng do pipeline tự generate
+├── prompts/                    # Template có version, library.json, context/discount_rules.txt
+├── schemas/                    # coding_output.schema.json
+├── samples/                    # Mock data: S4, requests/, json_fixtures/, mock_models.json, demo_scenarios.json
+├── tests/                      # Bộ test pytest
+├── reports/                    # Bằng chứng do pipeline sinh
 ├── llm_config.example.toml     # Mẫu cấu hình LLM API (bản thật llm_config.toml không commit)
 ├── pyproject.toml
 └── uv.lock
@@ -204,28 +215,12 @@ safe-ai-pipeline/
 
 ---
 
-## 6. AI Attribution
+## 9. AI Attribution
 
-Nhóm sử dụng công cụ AI có kiểm soát theo đúng nguyên tắc minh bạch và kiểm chứng:
+| Thành phần | Công cụ / model | Mục đích | Phần người viết / sửa |
+| :--- | :--- | :--- | :--- |
+| Model trong pipeline | LLM API Groq: `openai/gpt-oss-120b`, `openai/gpt-oss-20b`, `qwen/qwen3.8-27b` | Sinh, debug và review hàm `calculate_discount` ở bước 5 | Không sửa tay đầu ra. Mọi đầu ra qua JSON Schema và QA gate trước khi có quyết định |
+| Model giả | `mock:correct`, `mock:buggy`, `mock:fence_then_ok`, `mock:invalid` | Test offline, demo khi không có key | Nhóm soạn câu trả lời mẫu, gồm cả câu trả lời cố ý sai để kiểm QA và retry |
+| Ghi vết từng lần chạy | Khóa `ai_attribution` trong `reports/audit_log.jsonl` | Lưu tool, model, mục đích, version prompt, phần người sửa của từng đầu ra | Nhóm thiết kế cấu trúc bản ghi; audit không lưu văn bản gốc và đầu ra thô của model |
 
-| Công cụ / Model | Mục đích sử dụng | Phần con người thiết kế, viết & kiểm sửa |
-| :--- | :--- | :--- |
-| **LLM trong Pipeline (`mock:`, Groq API `gpt-oss-120b` và `qwen3.8-27b`)** | Đối tượng benchmark trong Bước 5 (`Model Runner`) cho 3 tác vụ `generate`, `debug`, `review`; mỗi lần chạy ghi `ai_attribution` (tool, model, mục đích, version prompt, phần người sửa) vào `reports/audit_log.jsonl` | Mọi đầu ra của model đều đi qua JSON Schema validator và QA/QC Gate; không dùng trực tiếp khi chưa được kiểm chứng. |
-
----
-
-## 7. Kết quả chạy thật (28/12/2026)
-
-Số liệu lấy từ `reports/`, sinh bởi `demo` và `compare-prompts` với 4 model: `cli_a:model-a`, `cli_b:model-b`, `groq:openai/gpt-oss-120b`, `groq:qwen/qwen3.8-27b`.
-
-| Model | JSON đúng lần đầu | ACCEPT / FIX / REJECT | Ca QA đúng | Tổng thời gian (s) |
-| :--- | :---: | :---: | :---: | ---: |
-| cli_a:model-a | 3/3 | 3 / 0 / 0 | 36/36 | 47.0 |
-| cli_b:model-b | 3/3 | 3 / 0 / 0 | 36/36 | 35.6 |
-| groq:openai/gpt-oss-120b | 3/3 | 1 / 2 / 0 | 34/36 | 7.1 |
-| groq:qwen/qwen3.8-27b | 3/3 | 3 / 0 / 0 | 36/36 | 20.0 |
-
-- Tình huống `blocked_debug` dừng ở bước redact, 0 lần gọi model. Hai lần `FIX` của `gpt-oss-120b` cùng một lỗi: hàm báo `ValueError` với đơn 0 đồng, trong khi quy tắc chỉ báo lỗi khi giá trị âm.
-- Before/after (`reports/prompt_before_after.md`, không retry): v0.1 cho 0/12 lần chạy ra JSON đúng schema, cả 12 bị `REJECT` vì lỗi `syntax`; v1.0 cho 12/12 JSON hợp lệ, 9 `ACCEPT`, 3 `FIX` (cùng lỗi đơn 0 đồng của `gpt-oss-120b`).
-- Trong lần chạy thật không model nào cần retry; luồng retry được kiểm bằng model `mock:fence_then_ok`, `mock:invalid` trong test và bằng 6 tệp mẫu của `reports/json_validation_report.md` (phát hiện đúng 6/6).
-- Thời gian của model Groq gồm cả thời gian chờ khi API trả 429 (giới hạn token mỗi phút của gói miễn phí), nên không phản ánh tốc độ sinh thuần.
+Phần nhóm thực hiện: chia việc theo vai của đề (A: bước 1, 2, 8; B và C: bước 3-7), thống nhất contract giữa các module, quy tắc nghiệp vụ và test oracle, schema, prompt, mẫu dữ liệu, bộ test, và review chéo 3 vòng ([docs/peer_review.md](docs/peer_review.md)).

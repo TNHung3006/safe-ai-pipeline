@@ -32,6 +32,8 @@ class FakeAPI(BaseHTTPRequestHandler):
         SEEN["body"] = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
         if SEEN["body"]["model"] == "bad":
             self._send(401, {"error": {"message": "invalid key test-key-123 in organization `org_01abcdef123456`"}})
+        elif SEEN["body"]["model"] == "long":
+            self._send(200, {"choices": [{"message": {"content": ""}, "finish_reason": "length"}]})
         elif SEEN["body"]["model"] == "busy" and SEEN.setdefault("busy", 0) < 1:
             SEEN["busy"] += 1
             self.send_response(429)
@@ -48,7 +50,7 @@ def server(tmp_path, monkeypatch):
     httpd = HTTPServer(("127.0.0.1", 0), FakeAPI)
     threading.Thread(target=httpd.serve_forever, daemon=True).start()
     cfg = tmp_path / "llm_config.toml"
-    cfg.write_text(f'[providers.fake]\nbase_url = "http://127.0.0.1:{httpd.server_port}/v1"\n'
+    cfg.write_text(f'models = ["fake:m-a", "fake:m-b"]\n[providers.fake]\nbase_url = "http://127.0.0.1:{httpd.server_port}/v1"\n'
                    'api_key = "${FAKE_LLM_KEY}"\ntemperature = 0\nmax_tokens = 64\ntimeout_s = 5\n', encoding="utf-8")
     monkeypatch.setenv(api.CONFIG_ENV, str(cfg))
     monkeypatch.setenv("FAKE_LLM_KEY", "test-key-123")
@@ -102,3 +104,16 @@ def test_dotenv_parsing_does_not_override(tmp_path, monkeypatch):
 def test_example_config_has_no_literal_key():
     text = (api.config_path().parent / "llm_config.example.toml").read_text(encoding="utf-8")
     assert 'api_key = "${GROQ_API}"' in text
+
+
+def test_default_models_and_preflight_check(server, monkeypatch):
+    assert api.default_models() == ["fake:m-a", "fake:m-b"]
+    assert api.check_models(["fake:m-a", "mock:correct"]) == []
+    assert "chưa khai báo" in api.check_models(["ghost:x"])[0]
+    monkeypatch.delenv("FAKE_LLM_KEY")
+    assert "not set" in api.check_models(["fake:m-a"])[0]
+
+
+def test_truncated_output_is_a_model_error(server):
+    out = run_model(BuiltPrompt("generate", "1.0", "hello"), "fake:long")
+    assert out.error == "RuntimeError: output truncated at max_tokens=64"

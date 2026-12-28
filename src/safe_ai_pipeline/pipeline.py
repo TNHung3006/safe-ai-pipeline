@@ -13,11 +13,10 @@ from safe_ai_pipeline.redact import classify_and_redact
 from safe_ai_pipeline.runner import run_models
 from safe_ai_pipeline.validator import load_schema, validate_with_retry
 
-DEFAULT_MODELS = ["mock:correct", "mock:buggy"]
+MOCK_MODELS = ["mock:correct", "mock:buggy"]
 SCENARIOS_FILE = SAMPLES_DIR / "demo_scenarios.json"
 RULES_FILE = PROMPTS_DIR / "context" / "discount_rules.txt"
 
-_TOOLS = {"mock": "mock model (offline)", "cli_a": "CLI A", "cli_b": "CLI B"}
 _PURPOSE = {
     "generate": "sinh hàm calculate_discount",
     "debug": "tìm và sửa lỗi hàm calculate_discount",
@@ -41,7 +40,7 @@ def prompt_variables(template: PromptTemplate) -> dict[str, str]:
 
 def attribution(model: str, task: str, template: PromptTemplate) -> dict:
     return {
-        "tool": _TOOLS.get(model.partition(":")[0], f"LLM API ({model.partition(':')[0]}, llm_config.toml)"),
+        "tool": "mock model (offline)" if model.startswith("mock:") else f"LLM API ({model.partition(':')[0]})",
         "model": model,
         "purpose": _PURPOSE[task],
         "prompt_version": f"{template.template_id} v{template.version}",
@@ -106,7 +105,7 @@ def run_demo(models: list[str], reports_dir: str | Path = REPORTS_DIR, max_retri
     for sc in load_scenarios():
         text = resolve(sc["input"]).read_text(encoding="utf-8")
         res = run_request(sc["task"], text, models, scenario=sc["id"], reports_dir=reports_dir, max_retries=max_retries)
-        res["kind"] = sc["kind"]
+        res["kind"], res["input"] = sc["kind"], sc["input"]
         results.append(res)
     return results
 
@@ -124,6 +123,6 @@ def run_prompt_comparison(models: list[str], reports_dir: str | Path = REPORTS_D
         for v in sorted(versions[sc["task"]], key=lambda x: tuple(map(int, x.split(".")))):
             res = run_request(sc["task"], text, models, scenario=f"{sc['id']}@v{v}", version=v,
                               reports_dir=reports_dir, max_retries=0)
-            res["base_scenario"], res["version"] = sc["id"], v
+            res["base_scenario"], res["version"], res["input"] = sc["id"], v, sc["input"]
             results.append(res)
     return results
