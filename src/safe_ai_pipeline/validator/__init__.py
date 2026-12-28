@@ -98,7 +98,10 @@ def validate_with_retry(prompt: BuiltPrompt, model: str, schema_name: str = DEFA
     """Gọi model (hoặc dùng first_output), kiểm, nếu sai thì gọi lại tối đa max_retries lần.
 
     Trả về (ModelOutput cuối, ValidationResult cuối, số lần gọi model).
+    latency_ms của ModelOutput trả về là tổng thời gian của mọi lần gọi.
     """
+    from dataclasses import replace
+
     from safe_ai_pipeline.runner import run_model
 
     def check(out) -> ValidationResult:
@@ -107,13 +110,14 @@ def validate_with_retry(prompt: BuiltPrompt, model: str, schema_name: str = DEFA
         return validate_output(out.raw_text, schema_name, schemas_dir)
 
     out = first_output if first_output is not None else run_model(prompt, model)
-    attempts = 1
+    attempts, total_ms = 1, out.latency_ms
     result = check(out)
     while not result.ok and attempts <= max_retries:
         out = run_model(retry_prompt(prompt, result.errors), model)
         attempts += 1
+        total_ms += out.latency_ms
         result = check(out)
-    return out, result, attempts
+    return replace(out, latency_ms=total_ms), result, attempts
 
 
 __all__ = ["DEFAULT_SCHEMA", "ValidationResult", "load_schema", "retry_prompt", "validate_output", "validate_with_retry"]

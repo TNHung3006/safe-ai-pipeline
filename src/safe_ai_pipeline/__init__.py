@@ -98,7 +98,11 @@ def main(argv: list[str] | None = None) -> int:
             _print_result(res)
         written = reports.write_prompt_reports(results, args.reports_dir, command)
     for path in written:
-        print(f"report\t{os.path.relpath(path)}")
+        try:
+            shown = os.path.relpath(path)
+        except ValueError:  # Windows: reports-dir nằm khác ổ đĩa với thư mục hiện tại
+            shown = str(path)
+        print(f"report\t{shown}")
     return 0
 
 

@@ -42,3 +42,12 @@ def test_retry_fixes_fenced_output_and_rejects_after_limit():
     assert (vr.ok, attempts, vr.error_types) == (False, 2, ["missing_field"])
     out, vr, attempts = validate_with_retry(p, "mock:invalid", max_retries=0)
     assert attempts == 1
+
+
+def test_retry_latency_is_total_of_all_calls(monkeypatch):
+    from safe_ai_pipeline.runner import ModelOutput
+
+    calls = iter([ModelOutput("m", "x", 100), ModelOutput("m", "y", 250), ModelOutput("m", "z", 400)])
+    monkeypatch.setattr("safe_ai_pipeline.runner.run_model", lambda p, m: next(calls))
+    out, vr, attempts = validate_with_retry(BuiltPrompt("generate", "1.0", "p"), "m", max_retries=2)
+    assert (attempts, out.latency_ms, out.raw_text) == (3, 750, "z")

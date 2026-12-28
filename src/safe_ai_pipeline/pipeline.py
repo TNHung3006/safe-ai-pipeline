@@ -77,12 +77,11 @@ def run_request(task: str, text: str, models: list[str], *, scenario: str | None
     for first in run_models(prompt, models):
         out, vr, attempts = validate_with_retry(prompt, first.model, max_retries=max_retries, first_output=first)
         qa = evaluate(task, vr.data)
-        latency_ms = first.latency_ms + (out.latency_ms if attempts > 1 else 0)
         validation = {"ok": vr.ok, "errors": vr.errors, "error_types": vr.error_types, "attempts": attempts,
                       "first_error_types": [] if attempts == 1 else _first_types(first)}
         qa_part = {"decision": qa.decision, "passed": qa.passed, "total": qa.total,
                    "error_class": qa.error_class, "failures": qa.failures}
-        model_part = {**out.to_dict(), "latency_ms": latency_ms}
+        model_part = out.to_dict()
         record_audit({**base, "stage": "qa", "models": [model_part], "validation": validation, "qa": qa_part,
                       "ai_attribution": attribution(first.model, task, template)}, reports_dir)
         runs.append({"model": first.model, "model_info": model_part, "validation": validation, "qa": qa_part,

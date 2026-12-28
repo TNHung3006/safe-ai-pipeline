@@ -10,6 +10,7 @@ Quyết định: đúng 100% ca là ACCEPT; đúng từ 50% là FIX; còn lại 
 import ast
 from dataclasses import asdict, dataclass, field
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -24,6 +25,7 @@ FIX_THRESHOLD = 0.5
 _ALLOWED_IMPORTS = {"math", "datetime", "decimal", "fractions", "typing", "dataclasses", "functools", "re"}
 _BLOCKED_CALLS = {"eval", "exec", "compile", "open", "__import__", "input", "breakpoint", "globals", "locals",
                   "vars", "getattr", "setattr", "delattr"}
+_ALLOWED_DUNDER = {"__name__"}  # cho phép khối if __name__ == "__main__": (harness đặt __name__ khác "__main__")
 _HARNESS = Path(__file__).with_name("_harness.py")
 
 
@@ -62,8 +64,11 @@ def check_code_safety(code: str) -> str | None:
         bad = [n for n in names if n not in _ALLOWED_IMPORTS]
         if bad:
             return f"import not allowed: {', '.join(bad)}"
-        if isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id in _BLOCKED_CALLS:
-            return f"call not allowed: {node.func.id}"
+        # Chặn cả tham chiếu (f = open; f(...)), không chỉ lời gọi trực tiếp
+        if isinstance(node, ast.Name) and node.id in _BLOCKED_CALLS:
+            return f"call not allowed: {node.id}"
+        if isinstance(node, ast.Name) and node.id.startswith("__") and node.id not in _ALLOWED_DUNDER:
+            return f"dunder name not allowed: {node.id}"
         if isinstance(node, ast.Attribute) and node.attr.startswith("__"):
             return f"dunder attribute not allowed: {node.attr}"
     return None
@@ -76,15 +81,25 @@ def run_cases(code: str) -> tuple[list[dict] | None, str | None]:
         code_path.write_text(code, encoding="utf-8")
         cases_path.write_text(json.dumps([[n, v, d] for n, v, d in CASES]), encoding="utf-8")
         try:
+            env = {"PYTHONHASHSEED": "0"}
+            if os.environ.get("SYSTEMROOT"):  # Windows cần SYSTEMROOT để khởi động Python
+                env["SYSTEMROOT"] = os.environ["SYSTEMROOT"]
             proc = subprocess.run([sys.executable, "-I", str(_HARNESS), str(code_path), str(cases_path)],
                                   cwd=tmp, capture_output=True, text=True, timeout=RUN_TIMEOUT_S,
-                                  env={"PYTHONHASHSEED": "0"}, stdin=subprocess.DEVNULL)
+                                  env=env, stdin=subprocess.DEVNULL)
         except subprocess.TimeoutExpired:
             return None, f"timeout after {RUN_TIMEOUT_S}s"
     if proc.returncode != 0:
         last = (proc.stderr.strip().splitlines() or ["?"])[-1]
         return None, f"code crashed on load: {last[:120]}"
-    out = json.loads(proc.stdout.strip().splitlines()[-1])
+    try:
+        out = json.loads(proc.stdout.strip().splitlines()[-1])
+        if not isinstance(out, dict) or not ("fatal" in out or isinstance(out.get("results"), list)):
+            raise ValueError("unexpected harness output")
+    except (IndexError, ValueError):
+        return None, "code exited before the test harness finished"
+    if len(out.get("results", [])) != len(CASES) and "fatal" not in out:
+        return None, "code exited before the test harness finished"
     if "fatal" in out:
         return None, out["fatal"]
     return out["results"], None

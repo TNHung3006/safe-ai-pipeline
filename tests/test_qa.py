@@ -64,6 +64,9 @@ def test_float_result_is_not_accepted():
     ("def calculate_discount(v, d):\n    return open('x')\n", "call not allowed: open"),
     ("def calculate_discount(v, d):\n    return ().__class__\n", "dunder attribute not allowed: __class__"),
     ("def calculate_discount(v, d:\n", "syntax error in code: line 1"),
+    ("f = open\ndef calculate_discount(v, d):\n    return f('x')\n", "call not allowed: open"),
+    ("g = __import__\n", "call not allowed: __import__"),
+    ("def calculate_discount(v, d):\n    return __builtins__['open']('x')\n", "dunder name not allowed: __builtins__"),
 ])
 def test_unsafe_or_broken_code_is_not_run(code, reason):
     assert check_code_safety(code) == reason
@@ -79,3 +82,15 @@ def test_infinite_loop_and_missing_function_are_rejected():
 def test_invalid_output_and_task_mismatch_are_rejected():
     assert evaluate("generate", None).decision == "REJECT"
     assert evaluate("review", {"task": "generate", "code": GOOD}).decision == "REJECT"
+
+
+def test_code_that_exits_early_is_rejected_not_crashing():
+    code = "raise SystemExit(0)\ndef calculate_discount(v, d):\n    return 0\n"
+    r = evaluate("generate", {"task": "generate", "code": code})
+    assert (r.decision, r.error_class) == ("REJECT", "SYNTAX")
+    assert r.failures == ["code exited before the test harness finished"]
+
+
+def test_main_guard_is_allowed_and_not_executed():
+    code = GOOD + "\nif __name__ == \"__main__\":\n    print(calculate_discount(1, \"01/01/2027\"))\n"
+    assert evaluate("generate", {"task": "generate", "code": code}).decision == "ACCEPT"
