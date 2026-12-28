@@ -6,6 +6,7 @@ from pathlib import Path
 
 from safe_ai_pipeline.audit import generate_redaction_report
 from safe_ai_pipeline.paths import SAMPLES_DIR
+from safe_ai_pipeline.redact import classify_and_redact
 from safe_ai_pipeline.validator import validate_output
 
 FIXTURES_DIR = SAMPLES_DIR / "json_fixtures"
@@ -18,6 +19,14 @@ FIXTURE_EXPECT = {
     "enum_error.json": ["enum"],
     "length_error.json": ["length"],
 }
+
+
+def _safe(text: str | None) -> str | None:
+    """Thông báo lỗi của model hoặc CLI có thể chứa dữ liệu nhạy cảm: cho qua redact trước khi ghi."""
+    if not text:
+        return text
+    res = classify_and_redact(text)
+    return "[BLOCKED_CONTENT_REDACTED]" if res.status == "BLOCKED" else res.sanitized_text
 
 
 def _now() -> str:
@@ -56,7 +65,7 @@ def model_comparison(results: list[dict], models: list[str], command: str) -> tu
                      "schema_error_types": v["first_error_types"] + v["error_types"],
                      "qa_passed": q["passed"], "qa_total": q["total"], "decision": q["decision"],
                      "latency_ms": m["latency_ms"], "input_tokens": m["input_tokens"],
-                     "output_tokens": m["output_tokens"], "model_error": m["error"]})
+                     "output_tokens": m["output_tokens"], "model_error": _safe(m["error"])})
     stopped = [{"scenario": r["scenario"], "stopped_at": r["stopped_at"],
                 "blocked_reasons": (r.get("redaction") or {}).get("blocked_reasons", [])}
                for r in results if r["stopped_at"]]
@@ -118,7 +127,8 @@ def json_validation_report(results: list[dict], command: str) -> tuple[dict, str
         vr = validate_output((FIXTURES_DIR / name).read_text(encoding="utf-8"))
         fixtures.append({"fixture": name, "expected_types": want, "detected_types": vr.error_types,
                          "errors": vr.errors, "detected": vr.error_types == want})
-    live = [{"scenario": res["scenario"], "model": run["model"], **run["validation"]} for res, run in _runs(results)]
+    live = [{"scenario": res["scenario"], "model": run["model"], **run["validation"],
+             "errors": [_safe(e) for e in run["validation"]["errors"]]} for res, run in _runs(results)]
     data = {"generated_at_utc": _now(), "command": command,
             "fixtures_detected": f"{sum(f['detected'] for f in fixtures)}/{len(fixtures)}",
             "fixtures": fixtures, "model_runs": live}

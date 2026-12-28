@@ -4,6 +4,7 @@ import json
 import os
 from pathlib import Path
 import re
+import time
 import tomllib
 import urllib.error
 import urllib.request
@@ -12,6 +13,11 @@ from safe_ai_pipeline.paths import ROOT
 
 CONFIG_ENV = "SAP_LLM_CONFIG"
 _REF = re.compile(r"\$\{([A-Za-z_][A-Za-z0-9_]*)\}")
+# Mã tài khoản trong thông báo lỗi của provider (Groq, OpenAI) không được vào audit log
+_ACCOUNT_ID = re.compile(r"\b(org|proj|user|acct)_[A-Za-z0-9]{6,}\b")
+RETRY_STATUS = {429, 500, 502, 503, 504}
+MAX_HTTP_RETRIES = 4
+MAX_WAIT_S = 60
 
 
 def load_dotenv(path: Path = ROOT / ".env") -> None:
@@ -55,27 +61,44 @@ def resolve_key(raw: str) -> str:
     return _REF.sub(sub, raw or "")
 
 
+def _clean(detail: str, key: str) -> str:
+    detail = detail.replace(key, "***") if key else detail
+    return _ACCOUNT_ID.sub(lambda m: f"{m.group(1)}_***", " ".join(detail.split()))[:160]
+
+
+def _wait_s(err: urllib.error.HTTPError, attempt: int) -> float:
+    try:
+        return min(float(err.headers.get("retry-after", "")), MAX_WAIT_S)
+    except ValueError:
+        return min(2.0 ** (attempt + 1), MAX_WAIT_S)
+
+
 def _request(cfg: dict, path: str, body: dict | None) -> dict:
+    """Gọi API; lỗi 429 và 5xx được chờ rồi gọi lại tối đa MAX_HTTP_RETRIES lần (theo Retry-After nếu có)."""
     key = resolve_key(cfg.get("api_key", ""))
     headers = {"Content-Type": "application/json", "User-Agent": "safe-ai-pipeline/0.1"}
     if key:
         headers["Authorization"] = f"Bearer {key}"
     data = json.dumps(body).encode("utf-8") if body is not None else None
-    req = urllib.request.Request(cfg["base_url"].rstrip("/") + path, data=data, headers=headers,
-                                 method="POST" if body is not None else "GET")
-    try:
-        with urllib.request.urlopen(req, timeout=cfg.get("timeout_s", 120)) as resp:
-            return json.loads(resp.read().decode("utf-8"))
-    except urllib.error.HTTPError as e:
-        detail = e.read().decode("utf-8", "replace")
+    url = cfg["base_url"].rstrip("/") + path
+    for attempt in range(MAX_HTTP_RETRIES + 1):
+        req = urllib.request.Request(url, data=data, headers=headers, method="POST" if body is not None else "GET")
         try:
-            detail = json.loads(detail).get("error", {}).get("message", detail)
-        except (ValueError, AttributeError):
-            pass
-        detail = detail.replace(key, "***") if key else detail
-        raise RuntimeError(f"HTTP {e.code}: {' '.join(str(detail).split())[:160]}") from None
-    except urllib.error.URLError as e:
-        raise RuntimeError(f"connection failed: {e.reason}") from None
+            with urllib.request.urlopen(req, timeout=cfg.get("timeout_s", 120)) as resp:
+                return json.loads(resp.read().decode("utf-8"))
+        except urllib.error.HTTPError as e:
+            if e.code in RETRY_STATUS and attempt < MAX_HTTP_RETRIES:
+                time.sleep(_wait_s(e, attempt))
+                continue
+            detail = e.read().decode("utf-8", "replace")
+            try:
+                detail = json.loads(detail).get("error", {}).get("message", detail)
+            except (ValueError, AttributeError):
+                pass
+            raise RuntimeError(f"HTTP {e.code}: {_clean(str(detail), key)}") from None
+        except urllib.error.URLError as e:
+            raise RuntimeError(f"connection failed: {e.reason}") from None
+    raise RuntimeError("unreachable")
 
 
 def chat(cfg: dict, model: str, prompt: str) -> tuple[str, int | None, int | None]:

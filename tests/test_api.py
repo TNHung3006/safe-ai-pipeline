@@ -31,7 +31,13 @@ class FakeAPI(BaseHTTPRequestHandler):
         SEEN["auth"] = self.headers.get("Authorization")
         SEEN["body"] = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
         if SEEN["body"]["model"] == "bad":
-            self._send(401, {"error": {"message": "invalid key test-key-123"}})
+            self._send(401, {"error": {"message": "invalid key test-key-123 in organization `org_01abcdef123456`"}})
+        elif SEEN["body"]["model"] == "busy" and SEEN.setdefault("busy", 0) < 1:
+            SEEN["busy"] += 1
+            self.send_response(429)
+            self.send_header("Retry-After", "0")
+            self.send_header("Content-Length", "0")
+            self.end_headers()
         else:
             self._send(200, {"choices": [{"message": {"content": "{\"ok\": 1}"}}],
                              "usage": {"prompt_tokens": 7, "completion_tokens": 3}})
@@ -58,9 +64,16 @@ def test_runner_calls_api_provider_from_config(server):
     assert SEEN["body"]["model"] == "m-a" and SEEN["body"]["messages"][0]["content"] == "hello"
 
 
-def test_http_error_is_recorded_without_leaking_key(server):
+def test_http_error_is_recorded_without_leaking_key_or_account_id(server):
     out = run_model(BuiltPrompt("generate", "1.0", "hello"), "fake:bad")
     assert out.error.startswith("RuntimeError: HTTP 401") and "test-key-123" not in out.error
+    assert "org_01abcdef123456" not in out.error and "org_***" in out.error
+
+
+def test_rate_limit_is_retried_after_retry_after(server):
+    SEEN.pop("busy", None)
+    out = run_model(BuiltPrompt("generate", "1.0", "hello"), "fake:busy")
+    assert (out.error, out.raw_text, SEEN["busy"]) == (None, '{"ok": 1}', 1)
 
 
 def test_list_models(server):
