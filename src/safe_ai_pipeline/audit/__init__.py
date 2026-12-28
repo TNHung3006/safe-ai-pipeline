@@ -23,19 +23,27 @@ _FORBIDDEN_KEYS = frozenset(
 )
 
 
-def _sanitize_value(value: Any) -> Any:
+# Các khóa metadata do chính redact sinh ra, không cần chạy lại classify_and_redact
+_PASSTHROUGH_KEYS = frozenset({"blocked_reasons", "findings"})
+
+
+def _sanitize_value(value: Any, *, skip_redact: bool = False) -> Any:
     """Lọc khóa cấm (hỗ trợ cả khóa không phải chuỗi) và redact mọi chuỗi rò secret."""
     if isinstance(value, dict):
         cleaned: dict[str, Any] = {}
         for k, v in value.items():
             key_str = str(k)
-            if key_str.lower() in _FORBIDDEN_KEYS:
+            key_lower = key_str.lower()
+            if key_lower in _FORBIDDEN_KEYS:
                 continue
-            cleaned[key_str] = _sanitize_value(v)
+            cleaned[key_str] = _sanitize_value(
+                v,
+                skip_redact=skip_redact or (key_lower in _PASSTHROUGH_KEYS),
+            )
         return cleaned
     if isinstance(value, list):
-        return [_sanitize_value(item) for item in value]
-    if isinstance(value, str):
+        return [_sanitize_value(item, skip_redact=skip_redact) for item in value]
+    if isinstance(value, str) and not skip_redact:
         res = classify_and_redact(value)
         if res.status == "BLOCKED":
             return "[BLOCKED_CONTENT_REDACTED]"
