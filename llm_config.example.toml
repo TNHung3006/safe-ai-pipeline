@@ -1,0 +1,23 @@
+# Cấu hình gọi LLM API ngoài cho bước 5 (Model Runner).
+# Cách dùng: chép tệp này thành llm_config.toml (đã có trong .gitignore) rồi sửa.
+# Mỗi mục [providers.<tên>] cho phép dùng model dạng <tên>:<model>, ví dụ groq:<model-id>.
+# Chuẩn API: OpenAI-compatible chat completions (POST <base_url>/chat/completions).
+#
+# api_key: điền key trực tiếp, hoặc ghi "${TEN_BIEN}" để lấy từ biến môi trường.
+# Biến môi trường được nạp thêm từ tệp .env ở gốc repo (không ghi đè biến đã có).
+# Không commit tệp có key thật.
+
+[providers.groq]
+base_url = "https://api.groq.com/openai/v1"
+api_key = "${GROQ_API}"
+temperature = 0
+max_tokens = 2048
+timeout_s = 120
+
+# Ví dụ server local tương thích OpenAI, không cần key:
+# [providers.local]
+# base_url = "http://127.0.0.1:8080/v1"
+# api_key = ""
+# temperature = 0
+# max_tokens = 2048
+# timeout_s = 300

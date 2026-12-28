@@ -1,0 +1,8 @@
+[
+  {"template_id": "generate", "task": "generate", "version": "0.1", "file": "generate_v0.1.txt", "stage": "before", "note": "Prompt yếu ban đầu: một câu, không có Role, Context, định dạng đầu ra."},
+  {"template_id": "generate", "task": "generate", "version": "1.0", "file": "generate_v1.0.txt", "stage": "after", "note": "Role/Context/Task, thẻ phân cách, quy tắc và hợp đồng hàm, đầu ra JSON theo schema."},
+  {"template_id": "debug", "task": "debug", "version": "0.1", "file": "debug_v0.1.txt", "stage": "before", "note": "Prompt yếu ban đầu."},
+  {"template_id": "debug", "task": "debug", "version": "1.0", "file": "debug_v1.0.txt", "stage": "after", "note": "Role/Context/Task, liệt kê lỗi trong issues, trả code đã sửa."},
+  {"template_id": "review", "task": "review", "version": "0.1", "file": "review_v0.1.txt", "stage": "before", "note": "Prompt yếu ban đầu."},
+  {"template_id": "review", "task": "review", "version": "1.0", "file": "review_v1.0.txt", "stage": "after", "note": "Role/Context/Task, nhận xét có mức độ, trả code đã chỉnh."}
+]
