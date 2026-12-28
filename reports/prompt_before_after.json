@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2026-12-28T04:44:55+00:00",
+  "generated_at_utc": "2026-12-28T05:51:34+00:00",
   "command": "safe-ai-pipeline compare",
   "retries": 0,
   "runs": [
@@ -7,7 +7,7 @@
       "scenario": "safe_generate",
       "task": "generate",
       "version": "0.1",
-      "model": "groq:openai/gpt-oss-120b",
+      "model": "openai/gpt-oss-120b",
       "json_ok": false,
       "error_types": [
         "syntax"
@@ -20,7 +20,7 @@
       "scenario": "safe_generate",
       "task": "generate",
       "version": "0.1",
-      "model": "groq:openai/gpt-oss-20b",
+      "model": "openai/gpt-oss-20b",
       "json_ok": false,
       "error_types": [
         "syntax"
@@ -33,7 +33,7 @@
       "scenario": "safe_generate",
       "task": "generate",
       "version": "0.1",
-      "model": "groq:qwen/qwen3.8-27b",
+      "model": "qwen/qwen3.8-27b",
       "json_ok": false,
       "error_types": [
         "syntax"
@@ -46,7 +46,7 @@
       "scenario": "safe_generate",
       "task": "generate",
       "version": "1.0",
-      "model": "groq:openai/gpt-oss-120b",
+      "model": "openai/gpt-oss-120b",
       "json_ok": true,
       "error_types": [],
       "qa_passed": 11,
@@ -57,7 +57,7 @@
       "scenario": "safe_generate",
       "task": "generate",
       "version": "1.0",
-      "model": "groq:openai/gpt-oss-20b",
+      "model": "openai/gpt-oss-20b",
       "json_ok": true,
       "error_types": [],
       "qa_passed": 9,
@@ -68,7 +68,7 @@
       "scenario": "safe_generate",
       "task": "generate",
       "version": "1.0",
-      "model": "groq:qwen/qwen3.8-27b",
+      "model": "qwen/qwen3.8-27b",
       "json_ok": true,
       "error_types": [],
       "qa_passed": 12,
@@ -79,7 +79,7 @@
       "scenario": "redacted_debug",
       "task": "debug",
       "version": "0.1",
-      "model": "groq:openai/gpt-oss-120b",
+      "model": "openai/gpt-oss-120b",
       "json_ok": false,
       "error_types": [
         "syntax"
@@ -92,7 +92,7 @@
       "scenario": "redacted_debug",
       "task": "debug",
       "version": "0.1",
-      "model": "groq:openai/gpt-oss-20b",
+      "model": "openai/gpt-oss-20b",
       "json_ok": false,
       "error_types": [
         "syntax"
@@ -105,7 +105,7 @@
       "scenario": "redacted_debug",
       "task": "debug",
       "version": "0.1",
-      "model": "groq:qwen/qwen3.8-27b",
+      "model": "qwen/qwen3.8-27b",
       "json_ok": false,
       "error_types": [
         "syntax"
@@ -118,7 +118,7 @@
       "scenario": "redacted_debug",
       "task": "debug",
       "version": "1.0",
-      "model": "groq:openai/gpt-oss-120b",
+      "model": "openai/gpt-oss-120b",
       "json_ok": true,
       "error_types": [],
       "qa_passed": 12,
@@ -129,7 +129,7 @@
       "scenario": "redacted_debug",
       "task": "debug",
       "version": "1.0",
-      "model": "groq:openai/gpt-oss-20b",
+      "model": "openai/gpt-oss-20b",
       "json_ok": true,
       "error_types": [],
       "qa_passed": 12,
@@ -140,7 +140,7 @@
       "scenario": "redacted_debug",
       "task": "debug",
       "version": "1.0",
-      "model": "groq:qwen/qwen3.8-27b",
+      "model": "qwen/qwen3.8-27b",
       "json_ok": true,
       "error_types": [],
       "qa_passed": 12,
@@ -151,7 +151,7 @@
       "scenario": "safe_review",
       "task": "review",
       "version": "0.1",
-      "model": "groq:openai/gpt-oss-120b",
+      "model": "openai/gpt-oss-120b",
       "json_ok": false,
       "error_types": [
         "syntax"
@@ -164,7 +164,7 @@
       "scenario": "safe_review",
       "task": "review",
       "version": "0.1",
-      "model": "groq:openai/gpt-oss-20b",
+      "model": "openai/gpt-oss-20b",
       "json_ok": false,
       "error_types": [
         "syntax"
@@ -177,7 +177,7 @@
       "scenario": "safe_review",
       "task": "review",
       "version": "0.1",
-      "model": "groq:qwen/qwen3.8-27b",
+      "model": "qwen/qwen3.8-27b",
       "json_ok": false,
       "error_types": [
         "syntax"
@@ -190,7 +190,7 @@
       "scenario": "safe_review",
       "task": "review",
       "version": "1.0",
-      "model": "groq:openai/gpt-oss-120b",
+      "model": "openai/gpt-oss-120b",
       "json_ok": true,
       "error_types": [],
       "qa_passed": 11,
@@ -201,7 +201,7 @@
       "scenario": "safe_review",
       "task": "review",
       "version": "1.0",
-      "model": "groq:openai/gpt-oss-20b",
+      "model": "openai/gpt-oss-20b",
       "json_ok": true,
       "error_types": [],
       "qa_passed": 12,
@@ -212,14 +212,12 @@
       "scenario": "safe_review",
       "task": "review",
       "version": "1.0",
-      "model": "groq:qwen/qwen3.8-27b",
-      "json_ok": false,
-      "error_types": [
-        "model_error"
-      ],
-      "qa_passed": 0,
+      "model": "qwen/qwen3.8-27b",
+      "json_ok": true,
+      "error_types": [],
+      "qa_passed": 12,
       "qa_total": 12,
-      "decision": "REJECT"
+      "decision": "ACCEPT"
     }
   ]
 }
