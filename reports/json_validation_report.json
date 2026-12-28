@@ -1,6 +1,6 @@
 {
-  "generated_at_utc": "2026-12-28T05:48:14+00:00",
-  "command": "safe-ai-pipeline demo",
+  "generated_at_utc": "2026-12-28T07:02:43+00:00",
+  "command": "safe-ai-pipeline demo --pace 1",
   "fixtures_detected": "6/6",
   "fixtures": [
     {
@@ -78,7 +78,7 @@
   ],
   "model_runs": [
     {
-      "scenario": "safe_generate",
+      "scenario": "S4-01",
       "model": "openai/gpt-oss-120b",
       "ok": true,
       "errors": [],
@@ -87,7 +87,7 @@
       "first_error_types": []
     },
     {
-      "scenario": "safe_generate",
+      "scenario": "S4-01",
       "model": "openai/gpt-oss-20b",
       "ok": true,
       "errors": [],
@@ -96,7 +96,7 @@
       "first_error_types": []
     },
     {
-      "scenario": "safe_generate",
+      "scenario": "S4-01",
       "model": "qwen/qwen3.8-27b",
       "ok": true,
       "errors": [],
@@ -105,7 +105,7 @@
       "first_error_types": []
     },
     {
-      "scenario": "redacted_debug",
+      "scenario": "S4-02",
       "model": "openai/gpt-oss-120b",
       "ok": true,
       "errors": [],
@@ -114,7 +114,7 @@
       "first_error_types": []
     },
     {
-      "scenario": "redacted_debug",
+      "scenario": "S4-02",
       "model": "openai/gpt-oss-20b",
       "ok": true,
       "errors": [],
@@ -123,7 +123,7 @@
       "first_error_types": []
     },
     {
-      "scenario": "redacted_debug",
+      "scenario": "S4-02",
       "model": "qwen/qwen3.8-27b",
       "ok": true,
       "errors": [],
@@ -132,7 +132,7 @@
       "first_error_types": []
     },
     {
-      "scenario": "safe_review",
+      "scenario": "S4-03",
       "model": "openai/gpt-oss-120b",
       "ok": true,
       "errors": [],
@@ -141,7 +141,7 @@
       "first_error_types": []
     },
     {
-      "scenario": "safe_review",
+      "scenario": "S4-03",
       "model": "openai/gpt-oss-20b",
       "ok": true,
       "errors": [],
@@ -150,7 +150,119 @@
       "first_error_types": []
     },
     {
-      "scenario": "safe_review",
+      "scenario": "S4-03",
+      "model": "qwen/qwen3.8-27b",
+      "ok": true,
+      "errors": [],
+      "error_types": [],
+      "attempts": 1,
+      "first_error_types": []
+    },
+    {
+      "scenario": "S4-04",
+      "model": "openai/gpt-oss-120b",
+      "ok": true,
+      "errors": [],
+      "error_types": [],
+      "attempts": 1,
+      "first_error_types": []
+    },
+    {
+      "scenario": "S4-04",
+      "model": "openai/gpt-oss-20b",
+      "ok": true,
+      "errors": [],
+      "error_types": [],
+      "attempts": 2,
+      "first_error_types": [
+        "model_error"
+      ]
+    },
+    {
+      "scenario": "S4-04",
+      "model": "qwen/qwen3.8-27b",
+      "ok": true,
+      "errors": [],
+      "error_types": [],
+      "attempts": 1,
+      "first_error_types": []
+    },
+    {
+      "scenario": "S4-05",
+      "model": "openai/gpt-oss-120b",
+      "ok": true,
+      "errors": [],
+      "error_types": [],
+      "attempts": 1,
+      "first_error_types": []
+    },
+    {
+      "scenario": "S4-05",
+      "model": "openai/gpt-oss-20b",
+      "ok": true,
+      "errors": [],
+      "error_types": [],
+      "attempts": 1,
+      "first_error_types": []
+    },
+    {
+      "scenario": "S4-05",
+      "model": "qwen/qwen3.8-27b",
+      "ok": true,
+      "errors": [],
+      "error_types": [],
+      "attempts": 1,
+      "first_error_types": []
+    },
+    {
+      "scenario": "S4-06",
+      "model": "openai/gpt-oss-120b",
+      "ok": true,
+      "errors": [],
+      "error_types": [],
+      "attempts": 1,
+      "first_error_types": []
+    },
+    {
+      "scenario": "S4-06",
+      "model": "openai/gpt-oss-20b",
+      "ok": true,
+      "errors": [],
+      "error_types": [],
+      "attempts": 2,
+      "first_error_types": [
+        "model_error"
+      ]
+    },
+    {
+      "scenario": "S4-06",
+      "model": "qwen/qwen3.8-27b",
+      "ok": true,
+      "errors": [],
+      "error_types": [],
+      "attempts": 1,
+      "first_error_types": []
+    },
+    {
+      "scenario": "S4-07",
+      "model": "openai/gpt-oss-120b",
+      "ok": true,
+      "errors": [],
+      "error_types": [],
+      "attempts": 1,
+      "first_error_types": []
+    },
+    {
+      "scenario": "S4-07",
+      "model": "openai/gpt-oss-20b",
+      "ok": true,
+      "errors": [],
+      "error_types": [],
+      "attempts": 1,
+      "first_error_types": []
+    },
+    {
+      "scenario": "S4-07",
       "model": "qwen/qwen3.8-27b",
       "ok": true,
       "errors": [],

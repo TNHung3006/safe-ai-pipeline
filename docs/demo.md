@@ -1,78 +1,55 @@
-# Kịch bản Demo (3-5 phút) - Safe AI Coding Assistant Pipeline
+# Kịch bản demo (3-5 phút) - Safe AI Coding Assistant Pipeline
 
-Trình diễn pipeline qua **3 tình huống bắt buộc (`safe` / `redacted` / `blocked`)** và một tình huống `review` bổ sung, chỉ bằng một lệnh.
+Demo dạng video quay terminal: nhập 10 yêu cầu thô của bộ mẫu S4 vào CLI, pipeline chạy và in từng bước trong 8 bước. Bộ mẫu có đủ 3 tình huống bắt buộc của đề: `SAFE` (S4-01 đến S4-03), `REDACTED` (S4-04 đến S4-07), `BLOCKED` (S4-08 đến S4-10). Nội dung từng mẫu: [samples/README.md](../samples/README.md).
 
 ---
 
-## 1. Chuẩn bị trước khi demo (30 giây)
-
-Mở terminal tại thư mục gốc `safe-ai-pipeline/`:
+## 1. Chuẩn bị
 
 ```bash
 uv sync
-uv run pytest -q
+cp .env.example .env     # điền LLM_BASE_URL, LLM_API_KEY, LLM_MODELS (ít nhất 2 model)
+uv run safe-ai-pipeline models
 ```
 
-- Xác nhận toàn bộ test (`guard`, `redact`, `audit`, `prompt`, `runner`, `api`, `validator`, `qa`, `pipeline`) đều **passed**.
-- Nếu demo bằng LLM API: `cp .env.example .env`, điền `LLM_BASE_URL`, `LLM_API_KEY`, `LLM_MODELS`, rồi chạy `uv run safe-ai-pipeline models` để kiểm kết nối và model.
+`models` phải báo từng model "có trên API". Chưa có key thì vẫn quay được bằng model giả: thêm `--mock` vào các lệnh dưới, báo cáo khi đó ghi vào `reports/mock/`.
 
 ---
 
-## 2. Lệnh chạy demo (1 lệnh cho cả 4 tình huống)
+## 2. Các lệnh trong video
 
-- **LLM API (các model trong `LLM_MODELS`):**
-  ```bash
-  uv run safe-ai-pipeline demo
-  ```
-- **Offline (model giả, nhanh, ổn định khi thuyết trình), báo cáo ghi vào `reports/mock/` để không ghi đè bằng chứng thật:**
-  ```bash
-  uv run safe-ai-pipeline demo --mock
-  ```
-  Chưa có key thì lệnh đầu tự chạy chế độ này và in thông báo.
-- **Before/after của Prompt Library (tùy chọn, nếu còn thời gian):**
-  ```bash
-  uv run safe-ai-pipeline compare
-  ```
+| Thứ tự | Lệnh | Thời lượng gợi ý |
+| :--- | :--- | :--- |
+| 1 | `uv run safe-ai-pipeline demo --pace 1` | 2-3 phút: 10 yêu cầu, mỗi yêu cầu gõ dần yêu cầu gốc rồi in lần lượt 8 bước, cuối cùng in bảng tổng hợp và danh sách báo cáo |
+| 2 | `uv run pytest -q --write-report` | 20 giây: bộ test tự động, ghi `reports/test_report.md` |
+| 3 | `ls reports/` | 10 giây: bằng chứng do pipeline sinh |
 
-Mỗi tình huống in theo bước: `[1] Input Guard`, `[2] Redact`, `[3-4] Prompt`, `[5-7] Model, JSON Schema, QA` (mỗi model một dòng: thời gian, JSON, số ca QA đúng, quyết định), `[8] Audit`. Cuối cùng là bảng tổng hợp ACCEPT / FIX / REJECT theo model và danh sách báo cáo.
+Muốn video ngắn hơn thì chạy một mẫu mỗi loại: `uv run safe-ai-pipeline demo --samples S4-01,S4-04,S4-08 --pace 1`.
+
+`--pace GIÂY` chỉ làm chậm phần hiển thị (gõ dần yêu cầu gốc, dừng giữa các bước) để người xem kịp đọc; kết quả và báo cáo giống hệt khi chạy không có `--pace`.
 
 ---
 
-## 3. Lịch trình trình bày (3-5 phút)
+## 3. Điểm cần nói khi từng bước hiện ra
 
-### Phút 0:00-0:45 | Bài toán và kiến trúc
-- Mục tiêu: cổng kiểm soát an toàn cho yêu cầu coding (`generate`, `debug`, `review`) trên bài toán **tính chiết khấu** (bậc 0/5/10/15%, ngày lễ `+5%` khi đơn `>= 1tr`, trần `18%`, làm tròn xuống, số âm báo lỗi).
-- Luồng 8 bước: `Input Guard` -> `Classify & Redact` -> `Prompt Builder/Library` -> `Model Runner (>= 2 models)` -> `JSON Validator (retry)` -> `QA/QC Gate` -> `Audit Log`.
+| Bước | Dòng trên màn hình | Ý chính |
+| :--- | :--- | :--- |
+| Yêu cầu gốc | `Yêu cầu gốc:` và các dòng `│` | Văn bản thô developer gửi vào, có thể chứa dữ liệu nhạy cảm (mock) |
+| 1 | `[1] Input Guard  OK: 161/2.000 token` | Chặn yêu cầu rỗng hoặc vượt giới hạn token trước khi tốn lượt gọi model |
+| 2 | `[2] Classify & Redact  REDACTED: đã che email x1` và dòng `→` | Model chỉ nhận bản đã che (`[EMAIL_REDACTED]`). Với `BLOCKED`, pipeline dừng ngay, không dựng prompt, không gọi model, chỉ ghi audit |
+| 3-4 | `[3] Prompt Builder`, `[4] Prompt Library` | Prompt có khung Role / Context / Task, chèn luật chiết khấu và JSON Schema; template có version (`debug v1.0`) |
+| 5 | `[5] Model Runner` | Cùng một prompt gửi song song cho các model, ghi thời gian từng model |
+| 6 | `[6] JSON Schema` | Đầu ra phải là JSON đúng schema; sai thì gọi lại có giới hạn, vẫn sai thì `REJECT` |
+| 7 | `[7] QA/QC Gate` | Code của model chạy trên 12 ca kiểm thử chiết khấu; phân loại Syntax / Logic; quyết định `ACCEPT` / `FIX` / `REJECT` |
+| 8 | `[8] Audit` | Mỗi lần chạy ghi model, version prompt, quyết định, AI attribution; không lưu văn bản gốc |
+| Cuối | `Tổng hợp 10 yêu cầu` | Mỗi mẫu một dòng: mong đợi, kết quả redact, quyết định của từng model; rồi tổng ACCEPT / FIX / REJECT theo model |
 
-### Phút 0:45-1:45 | Tình huống 1: `SAFE` (`samples/safe_discount.txt`, task `generate`)
-- **Đầu vào:** yêu cầu viết hàm `calculate_discount`, không có dữ liệu nhạy cảm.
-- **Trên terminal:**
-  1. `[1] Input Guard  OK, 70/2000 token`
-  2. `[2] Redact  SAFE, không có dữ liệu nhạy cảm`: giữ nguyên nội dung sang prompt.
-  3. `[3-4] Prompt  generate v1.0`: template Role/Context/Task.
-  4. `[5-7]`: mỗi model một dòng, JSON hợp lệ theo schema, QA chạy 12 ca của oracle, quyết định `ACCEPT` / `FIX` / `REJECT`.
-  5. `[8] Audit`: mỗi lần chạy ghi một bản ghi vào `reports/audit_log.jsonl`.
+---
 
-### Phút 1:45-2:45 | Tình huống 2: `REDACTED` (`samples/requests/debug_discount_redacted.txt`, task `debug`)
-- **Đầu vào:** hàm chiết khấu có lỗi, kèm email giả (`dev.mock@example.com`) và key giả (`FAKE_API_KEY_DEMO_42`).
-- **Trên terminal:**
-  1. `[2] Redact  REDACTED: đã che email x1, api_key x1`: thay bằng `[EMAIL_REDACTED]`, `[API_KEY_REDACTED]`.
-  2. Chỉ `sanitized_text` đi vào `prompt` và `runner` (test `test_redacted_input_reaches_models_only_as_sanitized_text` kiểm điều này).
-  3. `audit` ghi `findings` (loại và số lượng) nhưng **không lưu** văn bản gốc hay giá trị secret.
+## 4. Bằng chứng sau khi quay
 
-### Phút 2:45-3:15 | Tình huống 3: `BLOCKED` (`samples/blocked_secret.txt`)
-- **Đầu vào:** nhãn `CONFIDENTIAL`, DB URI có credentials giả, header `-----BEGIN RSA PRIVATE KEY-----`.
-- **Trên terminal:** `[2] Redact  BLOCKED: private_key x1, db_connection_uri x1, confidential_marker x1` rồi `Dừng pipeline, không gọi model. Đã ghi audit.` Pipeline dừng, **0 lần gọi LLM**, audit vẫn ghi sự kiện `BLOCKED`.
-
-### Phút 3:15-3:45 | Tình huống 4: `review` (`samples/requests/review_discount.txt`)
-- Hàm có 2 lỗi ẩn (cộng 5% ngày lễ cho cả đơn dưới 1tr, không báo lỗi số âm). Model phải nêu lỗi trong `issues` và trả code đã chỉnh; QA chạy lại 12 ca trên code đó.
-
-### Phút 3:45-4:45 | Bằng chứng trong `reports/` và tổng kết
-- Các tệp **do pipeline tự sinh**:
-  - `reports/model_comparison.md`: so sánh model (JSON đúng lần đầu, ACCEPT/FIX/REJECT, ca QA đúng, thời gian).
-  - `reports/qa_report.md`: Syntax/Logic và quyết định cho 100% lần chạy.
-  - `reports/json_validation_report.md`: 4 nhóm lỗi `syntax`, `missing_field`, `enum`, `length` trên tệp mẫu và lỗi thật của model.
-  - `reports/prompt_before_after.md`: v0.1 và v1.0 trên cùng đầu vào.
-  - `reports/redaction_report.json` (`10/10` mẫu S4), `reports/audit_log.jsonl`, `reports/audit_summary.json`.
-  - `reports/test_report.md`: kết quả bộ test, sinh bởi `uv run pytest --write-report`.
-- Hỏi đáp.
+- `reports/redaction_report.json`: 10/10 mẫu S4 đúng trạng thái mong đợi.
+- `reports/model_comparison.md`, `reports/qa_report.md`, `reports/json_validation_report.md`: so sánh model, QA 100% lần chạy, JSON Schema.
+- `reports/audit_log.jsonl`, `reports/audit_summary.json`: nhật ký từng lần chạy.
+- `reports/prompt_before_after.md`: before/after của Prompt Library, sinh bởi `uv run safe-ai-pipeline compare`.
+- `reports/test_report.md`: kết quả bộ test.

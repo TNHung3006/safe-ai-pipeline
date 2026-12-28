@@ -7,9 +7,10 @@ import sys
 USAGE = """safe-ai-pipeline <lệnh> [tùy chọn]
 
 Lệnh:
-  demo              chạy 4 tình huống mẫu (safe, redacted, blocked, review) và sinh báo cáo
-  run TASK FILE     chạy một yêu cầu; TASK là generate, debug hoặc review
-  compare           so sánh prompt v0.1 (before) với v1.0 (after) trên cùng đầu vào
+  demo              chạy 10 yêu cầu mẫu S4 (samples/s4_samples.json) qua pipeline, in từng bước, sinh báo cáo
+  run S4-xx         chạy một yêu cầu mẫu, ví dụ run S4-04
+  run TASK [FILE]   chạy một yêu cầu của bạn; TASK là generate, debug hoặc review; không có FILE thì nhập trực tiếp
+  compare           so sánh prompt v0.1 (before) với v1.0 (after) trên cùng các yêu cầu mẫu
   check FILE        kiểm một tệp đầu ra của model theo JSON Schema
   prompts           liệt kê Prompt Library
   models            xem cấu hình LLM API và kiểm model có trên API không
@@ -20,7 +21,9 @@ Chưa cấu hình thì demo/run/compare tự chạy bằng model giả (offline)
 Tùy chọn của từng lệnh: safe-ai-pipeline <lệnh> -h
 Ví dụ:
   safe-ai-pipeline demo --mock
-  safe-ai-pipeline run debug samples/requests/debug_discount_redacted.txt
+  safe-ai-pipeline demo --samples S4-01,S4-04,S4-08 --pace 1
+  safe-ai-pipeline run S4-04
+  safe-ai-pipeline run debug yeu_cau.txt
 """
 
 
@@ -86,72 +89,14 @@ def _models(value: str) -> list[str]:
     return [m.strip() for m in value.split(",") if m.strip()]
 
 
-def _shown_path(path) -> str:
-    try:
-        rel = os.path.relpath(path)
-    except ValueError:  # Windows: khác ổ đĩa với thư mục hiện tại
-        return str(path)
-    return str(path) if rel.startswith("..") else rel
-
-
-def _json_cell(v: dict) -> str:
-    if not v["ok"]:
-        return f"lỗi {','.join(v['error_types'])}"
-    if v["attempts"] > 1:
-        return f"hợp lệ sau {v['attempts']} lần ({','.join(v['first_error_types'])})"
-    return "hợp lệ"
-
-
-def show_result(res: dict, source: str | None = None) -> None:
-    """In kết quả một yêu cầu theo 8 bước của pipeline."""
-    name = res["scenario"] or res["task"]
-    print(f"\n{name}  (task {res['task']}{', ' + source if source else ''})")
-    g = res["guard"]
-    if not g["ok"]:
-        print(f"  [1]   Input Guard  DỪNG: {g['reason']}. Không gọi model. Đã ghi audit.")
-        return
-    print(f"  [1]   Input Guard  OK, {g['token_count']}/{g['max_tokens']} token")
-    red = res["redaction"]
-    found = ", ".join(f"{f['kind']} x{f['count']}" for f in red["findings"])
-    if red["status"] == "BLOCKED":
-        print(f"  [2]   Redact       BLOCKED: {found}")
-        print("        Dừng pipeline, không gọi model. Đã ghi audit.")
-        return
-    print(f"  [2]   Redact       {red['status']}" + (f": đã che {found}" if found else ", không có dữ liệu nhạy cảm"))
-    print(f"  [3-4] Prompt       {res['prompt']['template_id']} v{res['prompt']['version']}")
-    width = max(len(r["model"]) for r in res["runs"])
-    print(f"  [5-7] Model, JSON Schema, QA")
-    print(f"        {'model'.ljust(width)}  {'thời gian':>9}  {'JSON':<31}  {'QA':>5}  quyết định")
-    for run in res["runs"]:
-        v, q, m = run["validation"], run["qa"], run["model_info"]
-        note = f" ({q['failures'][0]})" if q["failures"] else ""
-        latency = f"{m['latency_ms'] / 1000:.1f}s"
-        print(f"        {run['model'].ljust(width)}  {latency:>9}  {_json_cell(v):<31}  "
-              f"{q['passed']:>2}/{q['total']:<2}  {q['decision']}{note}")
-    print(f"  [8]   Audit        đã ghi {len(res['runs'])} bản ghi")
-
-
-def show_summary(results: list[dict]) -> None:
-    counts: dict[str, dict[str, int]] = {}
-    for res in results:
-        for run in res["runs"]:
-            c = counts.setdefault(run["model"], {"ACCEPT": 0, "FIX": 0, "REJECT": 0})
-            c[run["qa"]["decision"]] += 1
-    if not counts:
-        return
-    print("\nTổng hợp (ACCEPT / FIX / REJECT):")
-    for model, c in counts.items():
-        print(f"  {model}: {c['ACCEPT']} / {c['FIX']} / {c['REJECT']}")
-
-
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="safe-ai-pipeline", usage=USAGE, add_help=True)
     parser.format_help = lambda: "usage: " + USAGE
     sub = parser.add_subparsers(dest="cmd", metavar="", prog="safe-ai-pipeline")
-    p_demo = sub.add_parser("demo", help="chạy 4 tình huống mẫu và sinh báo cáo")
-    p_run = sub.add_parser("run", help="chạy một yêu cầu")
-    p_run.add_argument("task", choices=["generate", "debug", "review"], help="loại yêu cầu")
-    p_run.add_argument("file", help="tệp văn bản chứa yêu cầu")
+    p_demo = sub.add_parser("demo", help="chạy 10 yêu cầu mẫu S4 qua pipeline và sinh báo cáo")
+    p_run = sub.add_parser("run", help="chạy một yêu cầu: mẫu S4-xx, hoặc TASK kèm tệp hay nhập trực tiếp")
+    p_run.add_argument("target", metavar="S4-xx|TASK", help="mã mẫu (S4-01 ... S4-10) hoặc generate, debug, review")
+    p_run.add_argument("file", nargs="?", help="tệp chứa yêu cầu; bỏ trống hoặc '-' để nhập trực tiếp")
     p_run.add_argument("--version", help="version template, mặc định bản mới nhất")
     p_cmp = sub.add_parser("compare", help="so sánh prompt v0.1 và v1.0")
     for p in (p_demo, p_run, p_cmp):
@@ -160,6 +105,9 @@ def build_parser() -> argparse.ArgumentParser:
         p.add_argument("--reports-dir", help="nơi ghi báo cáo; mặc định reports/ (với --mock là reports/mock/)")
     for p in (p_demo, p_run):
         p.add_argument("--max-retries", type=int, default=1, help="số lần gọi lại khi đầu ra sai schema (mặc định 1)")
+        p.add_argument("--pace", type=float, default=0.0, metavar="GIÂY",
+                       help="dừng giữa các bước và gõ dần yêu cầu gốc, dùng khi trình bày (mặc định 0)")
+    p_demo.add_argument("--samples", type=_models, metavar="S4-xx,...", help="chỉ chạy các mẫu này")
     p_check = sub.add_parser("check", help="kiểm một tệp đầu ra theo JSON Schema")
     p_check.add_argument("file")
     sub.add_parser("prompts", help="liệt kê Prompt Library")
@@ -168,8 +116,29 @@ def build_parser() -> argparse.ArgumentParser:
     return parser
 
 
+def read_request(parser, args, pipeline) -> tuple[str, str, str, str | None]:
+    """Trả (task, text, tiêu đề, mức mong đợi) cho lệnh run."""
+    sample = pipeline.find_sample(args.target)
+    if sample:
+        if args.file:
+            parser.error("chạy mẫu S4 thì không cần FILE")
+        return sample["task"], sample["input"], f"{sample['id']}  task {sample['task']}", sample["expected_status"]
+    if args.target not in ("generate", "debug", "review"):
+        parser.error(f"'{args.target}' không phải mã mẫu (S4-01 ... S4-10) hay task (generate, debug, review)")
+    if args.file and args.file != "-":
+        return args.target, pipeline.resolve(args.file).read_text(encoding="utf-8"), \
+            f"{args.target}  {args.file}", None
+    if sys.stdin.isatty():
+        end = "Ctrl-Z rồi Enter" if os.name == "nt" else "Ctrl-D"
+        print(f"Nhập yêu cầu (kết thúc bằng {end}):", file=sys.stderr)
+    text = sys.stdin.read()
+    if not text.strip():
+        parser.error("yêu cầu rỗng")
+    return args.target, text, f"{args.target}  nhập trực tiếp", None
+
+
 def main(argv: list[str] | None = None) -> int:
-    from safe_ai_pipeline import pipeline, reports
+    from safe_ai_pipeline import display, pipeline, reports
     from safe_ai_pipeline.paths import REPORTS_DIR
     from safe_ai_pipeline.prompt import list_templates
     from safe_ai_pipeline.runner import api, is_mock
@@ -201,31 +170,42 @@ def main(argv: list[str] | None = None) -> int:
     if problems:
         parser.error("chưa cấu hình được LLM API:\n  " + "\n  ".join(problems) + f"\n{SETUP_HINT} Hoặc chạy với --mock.")
     reports_dir = args.reports_dir or str(REPORTS_DIR / "mock" if all(map(is_mock, models)) else REPORTS_DIR)
-    print("Model: " + ", ".join(models))
+    printer = display.StepPrinter(pace=getattr(args, "pace", 0.0))
+    printer.line(printer.c("Model: ", "1") + ", ".join(models))
 
     if args.cmd == "run":
-        text = pipeline.resolve(args.file).read_text(encoding="utf-8")
-        res = pipeline.run_request(args.task, text, models, version=args.version,
-                                   reports_dir=reports_dir, max_retries=args.max_retries)
-        show_result(res, args.file)
-        print(f"\nAudit: {_shown_path(os.path.join(reports_dir, 'audit_log.jsonl'))}")
+        task, text, title, expected = read_request(parser, args, pipeline)
+        printer.header(title, f"mong đợi {expected}" if expected else "")
+        printer.raw_input(text)
+        res = pipeline.run_request(task, text, models, scenario=args.target if expected else None, version=args.version,
+                                   reports_dir=reports_dir, max_retries=args.max_retries, on_step=printer)
+        if expected:
+            res["expected_status"] = expected
         return 0
 
     command = "safe-ai-pipeline " + " ".join(argv if argv is not None else sys.argv[1:])
     if args.cmd == "demo":
-        results = pipeline.run_demo(models, reports_dir, args.max_retries)
-        for res in results:
-            show_result(res, res["input"])
+        def on_sample(sample: dict):
+            printer.header(sample["id"], f"task {sample['task']} · mong đợi {sample['expected_status']} · "
+                                         f"{sample['description']}")
+            printer.raw_input(sample["input"])
+            return printer
+
+        printer.line(f"Chạy các yêu cầu mẫu S4 trong {display.shown_path(pipeline.SAMPLES_FILE)} qua 8 bước của pipeline.")
+        results = pipeline.run_demo(models, reports_dir, args.max_retries, only=args.samples, on_sample=on_sample)
+        if not results:
+            parser.error("không có mẫu nào khớp --samples")
         written = reports.write_demo_reports(results, models, reports_dir, command)
+        display.summary(results, models, printer)
     else:
         results = pipeline.run_prompt_comparison(models, reports_dir)
         for res in results:
-            show_result(res, res["input"])
+            display.compact(res, printer)
         written = reports.write_prompt_reports(results, reports_dir, command)
-    show_summary(results)
-    print("\nBáo cáo:")
+    printer.line()
+    printer.line(printer.c("Báo cáo:", "1"))
     for path in written:
-        print(f"  {_shown_path(path)}")
+        printer.line(f"  {display.shown_path(path)}")
     return 0
 
 

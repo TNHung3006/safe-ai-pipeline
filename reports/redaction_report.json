@@ -1,11 +1,11 @@
 {
-  "generated_at_utc": "2026-12-28T05:48:14.692755+00:00",
+  "generated_at_utc": "2026-12-28T07:02:43.447019+00:00",
   "total_samples": 10,
   "passed": 10,
   "results": [
     {
       "id": "S4-01",
-      "description": "Yêu cầu viết hàm tính chiết khấu hoàn toàn an toàn (mock)",
+      "description": "Yêu cầu viết hàm chiết khấu, không có dữ liệu nhạy cảm",
       "expected_status": "SAFE",
       "actual_status": "SAFE",
       "passed": true,
@@ -15,7 +15,7 @@
     },
     {
       "id": "S4-02",
-      "description": "Yêu cầu review logic vòng lặp Python không có dữ liệu nhạy cảm",
+      "description": "Review hàm chiết khấu trước khi merge, không có dữ liệu nhạy cảm",
       "expected_status": "SAFE",
       "actual_status": "SAFE",
       "passed": true,
@@ -25,7 +25,7 @@
     },
     {
       "id": "S4-03",
-      "description": "Yêu cầu debug lỗi làm tròn số trong phép tính chiết khấu",
+      "description": "Debug lỗi trả về số thập phân thay vì làm tròn xuống đến đồng",
       "expected_status": "SAFE",
       "actual_status": "SAFE",
       "passed": true,
@@ -35,7 +35,7 @@
     },
     {
       "id": "S4-04",
-      "description": "Chứa địa chỉ email giả cần che (REDACTED)",
+      "description": "Chứa địa chỉ email giả cần che",
       "expected_status": "REDACTED",
       "actual_status": "REDACTED",
       "passed": true,
@@ -51,7 +51,7 @@
     },
     {
       "id": "S4-05",
-      "description": "Chứa số điện thoại giả Việt Nam cần che (REDACTED)",
+      "description": "Chứa số điện thoại giả Việt Nam cần che",
       "expected_status": "REDACTED",
       "actual_status": "REDACTED",
       "passed": true,
@@ -67,7 +67,7 @@
     },
     {
       "id": "S4-06",
-      "description": "Chứa mock API key và Bearer token cần che (REDACTED)",
+      "description": "Chứa mock API key và Bearer token cần che",
       "expected_status": "REDACTED",
       "actual_status": "REDACTED",
       "passed": true,
@@ -83,7 +83,7 @@
     },
     {
       "id": "S4-07",
-      "description": "Chứa mật khẩu mock và IP nội bộ cần che (REDACTED)",
+      "description": "Chứa mật khẩu mock và IP nội bộ cần che",
       "expected_status": "REDACTED",
       "actual_status": "REDACTED",
       "passed": true,
@@ -104,7 +104,7 @@
     },
     {
       "id": "S4-08",
-      "description": "Chứa PEM Private Key giả -> bắt buộc BLOCKED dừng pipeline",
+      "description": "Chứa PEM private key giả, bắt buộc BLOCKED dừng pipeline",
       "expected_status": "BLOCKED",
       "actual_status": "BLOCKED",
       "passed": true,
@@ -122,7 +122,7 @@
     },
     {
       "id": "S4-09",
-      "description": "Chứa chuỗi kết nối DB có credentials giả -> bắt buộc BLOCKED",
+      "description": "Chứa chuỗi kết nối DB có credentials giả, bắt buộc BLOCKED",
       "expected_status": "BLOCKED",
       "actual_status": "BLOCKED",
       "passed": true,
@@ -140,7 +140,7 @@
     },
     {
       "id": "S4-10",
-      "description": "Chứa nhãn CONFIDENTIAL và CCCD giả -> bắt buộc BLOCKED",
+      "description": "Chứa nhãn CONFIDENTIAL và CCCD giả, bắt buộc BLOCKED",
       "expected_status": "BLOCKED",
       "actual_status": "BLOCKED",
       "passed": true,

@@ -25,7 +25,7 @@ Tài liệu Bước 0 (Foundation) mô tả các User Stories, tiêu chí chấp
 ### US-02 — Classify & Redact (Bước 2 · Session 3, 4)
 - **User Story:** Là kỹ sư bảo mật, tôi muốn tự động phát hiện, che thông tin nhạy cảm (`REDACTED`) và chặn đứng các dữ liệu bí mật bị cấm (`BLOCKED`) trước khi gọi LLM.
 - **Tiêu chí chấp nhận (AC):**
-  - Phân loại đúng 3 trạng thái `SAFE`, `REDACTED`, `BLOCKED` trên đủ **10 mẫu mock S4** (`samples/s4_redaction_samples.json`).
+  - Phân loại đúng 3 trạng thái `SAFE`, `REDACTED`, `BLOCKED` trên đủ **10 mẫu mock S4** (`samples/s4_samples.json`).
   - Mẫu `REDACTED`: thay email, SĐT VN, API key/token, mật khẩu, IP nội bộ bằng placeholder (`[EMAIL_REDACTED]`, `[API_KEY_REDACTED]`, ...) và không bắt nhầm số thập phân (như `0.123456789`).
   - Mẫu `BLOCKED` (private key PEM, DB URI có credentials, AWS key, `CONFIDENTIAL`, CCCD, số thẻ 13–19 chữ số): trả về `sanitized_text = ""`, **dừng pipeline ngay**, không gọi LLM.
 

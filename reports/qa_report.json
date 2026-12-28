@@ -1,677 +1,17 @@
 {
-  "generated_at_utc": "2026-12-28T05:48:14+00:00",
-  "command": "safe-ai-pipeline demo",
-  "runs_total": 9,
-  "runs_classified": 9,
+  "generated_at_utc": "2026-12-28T07:02:43+00:00",
+  "command": "safe-ai-pipeline demo --pace 1",
+  "runs_total": 21,
+  "runs_classified": 21,
   "decisions": {
-    "ACCEPT": 8,
-    "FIX": 1,
+    "ACCEPT": 15,
+    "FIX": 6,
     "REJECT": 0
   },
   "runs": [
     {
-      "request_id": "safe_generate-5719be6b",
-      "scenario": "safe_generate",
-      "model": "openai/gpt-oss-120b",
-      "syntax": "PASS",
-      "logic": "PASS",
-      "error_class": "NONE",
-      "decision": "ACCEPT",
-      "passed": 12,
-      "total": 12,
-      "failures": [],
-      "cases": [
-        {
-          "name": "below_1m",
-          "order_value": 999999,
-          "order_date": "15/03/2027",
-          "expected": 0,
-          "got": 0,
-          "ok": true
-        },
-        {
-          "name": "exact_1m",
-          "order_value": 1000000,
-          "order_date": "15/03/2027",
-          "expected": 50000,
-          "got": 50000,
-          "ok": true
-        },
-        {
-          "name": "round_down",
-          "order_value": 1234567,
-          "order_date": "15/03/2027",
-          "expected": 61728,
-          "got": 61728,
-          "ok": true
-        },
-        {
-          "name": "just_below_5m",
-          "order_value": 4999999,
-          "order_date": "15/03/2027",
-          "expected": 249999,
-          "got": 249999,
-          "ok": true
-        },
-        {
-          "name": "exact_5m",
-          "order_value": 5000000,
-          "order_date": "15/03/2027",
-          "expected": 500000,
-          "got": 500000,
-          "ok": true
-        },
-        {
-          "name": "exact_10m",
-          "order_value": 10000000,
-          "order_date": "15/03/2027",
-          "expected": 1500000,
-          "got": 1500000,
-          "ok": true
-        },
-        {
-          "name": "holiday_1m",
-          "order_value": 1000000,
-          "order_date": "01/01/2027",
-          "expected": 100000,
-          "got": 100000,
-          "ok": true
-        },
-        {
-          "name": "holiday_below_1m",
-          "order_value": 999999,
-          "order_date": "30/04/2027",
-          "expected": 0,
-          "got": 0,
-          "ok": true
-        },
-        {
-          "name": "holiday_5m",
-          "order_value": 5000000,
-          "order_date": "01/05/2027",
-          "expected": 750000,
-          "got": 750000,
-          "ok": true
-        },
-        {
-          "name": "holiday_cap_18",
-          "order_value": 10000000,
-          "order_date": "02/09/2027",
-          "expected": 1800000,
-          "got": 1800000,
-          "ok": true
-        },
-        {
-          "name": "zero",
-          "order_value": 0,
-          "order_date": "15/03/2027",
-          "expected": 0,
-          "got": 0,
-          "ok": true
-        },
-        {
-          "name": "negative",
-          "order_value": -1,
-          "order_date": "15/03/2027",
-          "expected": "ValueError",
-          "got": "ValueError",
-          "ok": true
-        }
-      ]
-    },
-    {
-      "request_id": "safe_generate-5719be6b",
-      "scenario": "safe_generate",
-      "model": "openai/gpt-oss-20b",
-      "syntax": "PASS",
-      "logic": "PASS",
-      "error_class": "NONE",
-      "decision": "ACCEPT",
-      "passed": 12,
-      "total": 12,
-      "failures": [],
-      "cases": [
-        {
-          "name": "below_1m",
-          "order_value": 999999,
-          "order_date": "15/03/2027",
-          "expected": 0,
-          "got": 0,
-          "ok": true
-        },
-        {
-          "name": "exact_1m",
-          "order_value": 1000000,
-          "order_date": "15/03/2027",
-          "expected": 50000,
-          "got": 50000,
-          "ok": true
-        },
-        {
-          "name": "round_down",
-          "order_value": 1234567,
-          "order_date": "15/03/2027",
-          "expected": 61728,
-          "got": 61728,
-          "ok": true
-        },
-        {
-          "name": "just_below_5m",
-          "order_value": 4999999,
-          "order_date": "15/03/2027",
-          "expected": 249999,
-          "got": 249999,
-          "ok": true
-        },
-        {
-          "name": "exact_5m",
-          "order_value": 5000000,
-          "order_date": "15/03/2027",
-          "expected": 500000,
-          "got": 500000,
-          "ok": true
-        },
-        {
-          "name": "exact_10m",
-          "order_value": 10000000,
-          "order_date": "15/03/2027",
-          "expected": 1500000,
-          "got": 1500000,
-          "ok": true
-        },
-        {
-          "name": "holiday_1m",
-          "order_value": 1000000,
-          "order_date": "01/01/2027",
-          "expected": 100000,
-          "got": 100000,
-          "ok": true
-        },
-        {
-          "name": "holiday_below_1m",
-          "order_value": 999999,
-          "order_date": "30/04/2027",
-          "expected": 0,
-          "got": 0,
-          "ok": true
-        },
-        {
-          "name": "holiday_5m",
-          "order_value": 5000000,
-          "order_date": "01/05/2027",
-          "expected": 750000,
-          "got": 750000,
-          "ok": true
-        },
-        {
-          "name": "holiday_cap_18",
-          "order_value": 10000000,
-          "order_date": "02/09/2027",
-          "expected": 1800000,
-          "got": 1800000,
-          "ok": true
-        },
-        {
-          "name": "zero",
-          "order_value": 0,
-          "order_date": "15/03/2027",
-          "expected": 0,
-          "got": 0,
-          "ok": true
-        },
-        {
-          "name": "negative",
-          "order_value": -1,
-          "order_date": "15/03/2027",
-          "expected": "ValueError",
-          "got": "ValueError",
-          "ok": true
-        }
-      ]
-    },
-    {
-      "request_id": "safe_generate-5719be6b",
-      "scenario": "safe_generate",
-      "model": "qwen/qwen3.8-27b",
-      "syntax": "PASS",
-      "logic": "PASS",
-      "error_class": "NONE",
-      "decision": "ACCEPT",
-      "passed": 12,
-      "total": 12,
-      "failures": [],
-      "cases": [
-        {
-          "name": "below_1m",
-          "order_value": 999999,
-          "order_date": "15/03/2027",
-          "expected": 0,
-          "got": 0,
-          "ok": true
-        },
-        {
-          "name": "exact_1m",
-          "order_value": 1000000,
-          "order_date": "15/03/2027",
-          "expected": 50000,
-          "got": 50000,
-          "ok": true
-        },
-        {
-          "name": "round_down",
-          "order_value": 1234567,
-          "order_date": "15/03/2027",
-          "expected": 61728,
-          "got": 61728,
-          "ok": true
-        },
-        {
-          "name": "just_below_5m",
-          "order_value": 4999999,
-          "order_date": "15/03/2027",
-          "expected": 249999,
-          "got": 249999,
-          "ok": true
-        },
-        {
-          "name": "exact_5m",
-          "order_value": 5000000,
-          "order_date": "15/03/2027",
-          "expected": 500000,
-          "got": 500000,
-          "ok": true
-        },
-        {
-          "name": "exact_10m",
-          "order_value": 10000000,
-          "order_date": "15/03/2027",
-          "expected": 1500000,
-          "got": 1500000,
-          "ok": true
-        },
-        {
-          "name": "holiday_1m",
-          "order_value": 1000000,
-          "order_date": "01/01/2027",
-          "expected": 100000,
-          "got": 100000,
-          "ok": true
-        },
-        {
-          "name": "holiday_below_1m",
-          "order_value": 999999,
-          "order_date": "30/04/2027",
-          "expected": 0,
-          "got": 0,
-          "ok": true
-        },
-        {
-          "name": "holiday_5m",
-          "order_value": 5000000,
-          "order_date": "01/05/2027",
-          "expected": 750000,
-          "got": 750000,
-          "ok": true
-        },
-        {
-          "name": "holiday_cap_18",
-          "order_value": 10000000,
-          "order_date": "02/09/2027",
-          "expected": 1800000,
-          "got": 1800000,
-          "ok": true
-        },
-        {
-          "name": "zero",
-          "order_value": 0,
-          "order_date": "15/03/2027",
-          "expected": 0,
-          "got": 0,
-          "ok": true
-        },
-        {
-          "name": "negative",
-          "order_value": -1,
-          "order_date": "15/03/2027",
-          "expected": "ValueError",
-          "got": "ValueError",
-          "ok": true
-        }
-      ]
-    },
-    {
-      "request_id": "redacted_debug-4191dbc3",
-      "scenario": "redacted_debug",
-      "model": "openai/gpt-oss-120b",
-      "syntax": "PASS",
-      "logic": "PASS",
-      "error_class": "NONE",
-      "decision": "ACCEPT",
-      "passed": 12,
-      "total": 12,
-      "failures": [],
-      "cases": [
-        {
-          "name": "below_1m",
-          "order_value": 999999,
-          "order_date": "15/03/2027",
-          "expected": 0,
-          "got": 0,
-          "ok": true
-        },
-        {
-          "name": "exact_1m",
-          "order_value": 1000000,
-          "order_date": "15/03/2027",
-          "expected": 50000,
-          "got": 50000,
-          "ok": true
-        },
-        {
-          "name": "round_down",
-          "order_value": 1234567,
-          "order_date": "15/03/2027",
-          "expected": 61728,
-          "got": 61728,
-          "ok": true
-        },
-        {
-          "name": "just_below_5m",
-          "order_value": 4999999,
-          "order_date": "15/03/2027",
-          "expected": 249999,
-          "got": 249999,
-          "ok": true
-        },
-        {
-          "name": "exact_5m",
-          "order_value": 5000000,
-          "order_date": "15/03/2027",
-          "expected": 500000,
-          "got": 500000,
-          "ok": true
-        },
-        {
-          "name": "exact_10m",
-          "order_value": 10000000,
-          "order_date": "15/03/2027",
-          "expected": 1500000,
-          "got": 1500000,
-          "ok": true
-        },
-        {
-          "name": "holiday_1m",
-          "order_value": 1000000,
-          "order_date": "01/01/2027",
-          "expected": 100000,
-          "got": 100000,
-          "ok": true
-        },
-        {
-          "name": "holiday_below_1m",
-          "order_value": 999999,
-          "order_date": "30/04/2027",
-          "expected": 0,
-          "got": 0,
-          "ok": true
-        },
-        {
-          "name": "holiday_5m",
-          "order_value": 5000000,
-          "order_date": "01/05/2027",
-          "expected": 750000,
-          "got": 750000,
-          "ok": true
-        },
-        {
-          "name": "holiday_cap_18",
-          "order_value": 10000000,
-          "order_date": "02/09/2027",
-          "expected": 1800000,
-          "got": 1800000,
-          "ok": true
-        },
-        {
-          "name": "zero",
-          "order_value": 0,
-          "order_date": "15/03/2027",
-          "expected": 0,
-          "got": 0,
-          "ok": true
-        },
-        {
-          "name": "negative",
-          "order_value": -1,
-          "order_date": "15/03/2027",
-          "expected": "ValueError",
-          "got": "ValueError",
-          "ok": true
-        }
-      ]
-    },
-    {
-      "request_id": "redacted_debug-4191dbc3",
-      "scenario": "redacted_debug",
-      "model": "openai/gpt-oss-20b",
-      "syntax": "PASS",
-      "logic": "PASS",
-      "error_class": "NONE",
-      "decision": "ACCEPT",
-      "passed": 12,
-      "total": 12,
-      "failures": [],
-      "cases": [
-        {
-          "name": "below_1m",
-          "order_value": 999999,
-          "order_date": "15/03/2027",
-          "expected": 0,
-          "got": 0,
-          "ok": true
-        },
-        {
-          "name": "exact_1m",
-          "order_value": 1000000,
-          "order_date": "15/03/2027",
-          "expected": 50000,
-          "got": 50000,
-          "ok": true
-        },
-        {
-          "name": "round_down",
-          "order_value": 1234567,
-          "order_date": "15/03/2027",
-          "expected": 61728,
-          "got": 61728,
-          "ok": true
-        },
-        {
-          "name": "just_below_5m",
-          "order_value": 4999999,
-          "order_date": "15/03/2027",
-          "expected": 249999,
-          "got": 249999,
-          "ok": true
-        },
-        {
-          "name": "exact_5m",
-          "order_value": 5000000,
-          "order_date": "15/03/2027",
-          "expected": 500000,
-          "got": 500000,
-          "ok": true
-        },
-        {
-          "name": "exact_10m",
-          "order_value": 10000000,
-          "order_date": "15/03/2027",
-          "expected": 1500000,
-          "got": 1500000,
-          "ok": true
-        },
-        {
-          "name": "holiday_1m",
-          "order_value": 1000000,
-          "order_date": "01/01/2027",
-          "expected": 100000,
-          "got": 100000,
-          "ok": true
-        },
-        {
-          "name": "holiday_below_1m",
-          "order_value": 999999,
-          "order_date": "30/04/2027",
-          "expected": 0,
-          "got": 0,
-          "ok": true
-        },
-        {
-          "name": "holiday_5m",
-          "order_value": 5000000,
-          "order_date": "01/05/2027",
-          "expected": 750000,
-          "got": 750000,
-          "ok": true
-        },
-        {
-          "name": "holiday_cap_18",
-          "order_value": 10000000,
-          "order_date": "02/09/2027",
-          "expected": 1800000,
-          "got": 1800000,
-          "ok": true
-        },
-        {
-          "name": "zero",
-          "order_value": 0,
-          "order_date": "15/03/2027",
-          "expected": 0,
-          "got": 0,
-          "ok": true
-        },
-        {
-          "name": "negative",
-          "order_value": -1,
-          "order_date": "15/03/2027",
-          "expected": "ValueError",
-          "got": "ValueError",
-          "ok": true
-        }
-      ]
-    },
-    {
-      "request_id": "redacted_debug-4191dbc3",
-      "scenario": "redacted_debug",
-      "model": "qwen/qwen3.8-27b",
-      "syntax": "PASS",
-      "logic": "PASS",
-      "error_class": "NONE",
-      "decision": "ACCEPT",
-      "passed": 12,
-      "total": 12,
-      "failures": [],
-      "cases": [
-        {
-          "name": "below_1m",
-          "order_value": 999999,
-          "order_date": "15/03/2027",
-          "expected": 0,
-          "got": 0,
-          "ok": true
-        },
-        {
-          "name": "exact_1m",
-          "order_value": 1000000,
-          "order_date": "15/03/2027",
-          "expected": 50000,
-          "got": 50000,
-          "ok": true
-        },
-        {
-          "name": "round_down",
-          "order_value": 1234567,
-          "order_date": "15/03/2027",
-          "expected": 61728,
-          "got": 61728,
-          "ok": true
-        },
-        {
-          "name": "just_below_5m",
-          "order_value": 4999999,
-          "order_date": "15/03/2027",
-          "expected": 249999,
-          "got": 249999,
-          "ok": true
-        },
-        {
-          "name": "exact_5m",
-          "order_value": 5000000,
-          "order_date": "15/03/2027",
-          "expected": 500000,
-          "got": 500000,
-          "ok": true
-        },
-        {
-          "name": "exact_10m",
-          "order_value": 10000000,
-          "order_date": "15/03/2027",
-          "expected": 1500000,
-          "got": 1500000,
-          "ok": true
-        },
-        {
-          "name": "holiday_1m",
-          "order_value": 1000000,
-          "order_date": "01/01/2027",
-          "expected": 100000,
-          "got": 100000,
-          "ok": true
-        },
-        {
-          "name": "holiday_below_1m",
-          "order_value": 999999,
-          "order_date": "30/04/2027",
-          "expected": 0,
-          "got": 0,
-          "ok": true
-        },
-        {
-          "name": "holiday_5m",
-          "order_value": 5000000,
-          "order_date": "01/05/2027",
-          "expected": 750000,
-          "got": 750000,
-          "ok": true
-        },
-        {
-          "name": "holiday_cap_18",
-          "order_value": 10000000,
-          "order_date": "02/09/2027",
-          "expected": 1800000,
-          "got": 1800000,
-          "ok": true
-        },
-        {
-          "name": "zero",
-          "order_value": 0,
-          "order_date": "15/03/2027",
-          "expected": 0,
-          "got": 0,
-          "ok": true
-        },
-        {
-          "name": "negative",
-          "order_value": -1,
-          "order_date": "15/03/2027",
-          "expected": "ValueError",
-          "got": "ValueError",
-          "ok": true
-        }
-      ]
-    },
-    {
-      "request_id": "safe_review-5bb7eea9",
-      "scenario": "safe_review",
+      "request_id": "S4-01-9fcff9cc",
+      "scenario": "S4-01",
       "model": "openai/gpt-oss-120b",
       "syntax": "PASS",
       "logic": "FAIL",
@@ -782,8 +122,8 @@
       ]
     },
     {
-      "request_id": "safe_review-5bb7eea9",
-      "scenario": "safe_review",
+      "request_id": "S4-01-9fcff9cc",
+      "scenario": "S4-01",
       "model": "openai/gpt-oss-20b",
       "syntax": "PASS",
       "logic": "PASS",
@@ -892,8 +232,1999 @@
       ]
     },
     {
-      "request_id": "safe_review-5bb7eea9",
-      "scenario": "safe_review",
+      "request_id": "S4-01-9fcff9cc",
+      "scenario": "S4-01",
+      "model": "qwen/qwen3.8-27b",
+      "syntax": "PASS",
+      "logic": "PASS",
+      "error_class": "NONE",
+      "decision": "ACCEPT",
+      "passed": 12,
+      "total": 12,
+      "failures": [],
+      "cases": [
+        {
+          "name": "below_1m",
+          "order_value": 999999,
+          "order_date": "15/03/2027",
+          "expected": 0,
+          "got": 0,
+          "ok": true
+        },
+        {
+          "name": "exact_1m",
+          "order_value": 1000000,
+          "order_date": "15/03/2027",
+          "expected": 50000,
+          "got": 50000,
+          "ok": true
+        },
+        {
+          "name": "round_down",
+          "order_value": 1234567,
+          "order_date": "15/03/2027",
+          "expected": 61728,
+          "got": 61728,
+          "ok": true
+        },
+        {
+          "name": "just_below_5m",
+          "order_value": 4999999,
+          "order_date": "15/03/2027",
+          "expected": 249999,
+          "got": 249999,
+          "ok": true
+        },
+        {
+          "name": "exact_5m",
+          "order_value": 5000000,
+          "order_date": "15/03/2027",
+          "expected": 500000,
+          "got": 500000,
+          "ok": true
+        },
+        {
+          "name": "exact_10m",
+          "order_value": 10000000,
+          "order_date": "15/03/2027",
+          "expected": 1500000,
+          "got": 1500000,
+          "ok": true
+        },
+        {
+          "name": "holiday_1m",
+          "order_value": 1000000,
+          "order_date": "01/01/2027",
+          "expected": 100000,
+          "got": 100000,
+          "ok": true
+        },
+        {
+          "name": "holiday_below_1m",
+          "order_value": 999999,
+          "order_date": "30/04/2027",
+          "expected": 0,
+          "got": 0,
+          "ok": true
+        },
+        {
+          "name": "holiday_5m",
+          "order_value": 5000000,
+          "order_date": "01/05/2027",
+          "expected": 750000,
+          "got": 750000,
+          "ok": true
+        },
+        {
+          "name": "holiday_cap_18",
+          "order_value": 10000000,
+          "order_date": "02/09/2027",
+          "expected": 1800000,
+          "got": 1800000,
+          "ok": true
+        },
+        {
+          "name": "zero",
+          "order_value": 0,
+          "order_date": "15/03/2027",
+          "expected": 0,
+          "got": 0,
+          "ok": true
+        },
+        {
+          "name": "negative",
+          "order_value": -1,
+          "order_date": "15/03/2027",
+          "expected": "ValueError",
+          "got": "ValueError",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "request_id": "S4-02-4f1620a9",
+      "scenario": "S4-02",
+      "model": "openai/gpt-oss-120b",
+      "syntax": "PASS",
+      "logic": "FAIL",
+      "error_class": "LOGIC",
+      "decision": "FIX",
+      "passed": 11,
+      "total": 12,
+      "failures": [
+        "zero: expected 0, got ValueError"
+      ],
+      "cases": [
+        {
+          "name": "below_1m",
+          "order_value": 999999,
+          "order_date": "15/03/2027",
+          "expected": 0,
+          "got": 0,
+          "ok": true
+        },
+        {
+          "name": "exact_1m",
+          "order_value": 1000000,
+          "order_date": "15/03/2027",
+          "expected": 50000,
+          "got": 50000,
+          "ok": true
+        },
+        {
+          "name": "round_down",
+          "order_value": 1234567,
+          "order_date": "15/03/2027",
+          "expected": 61728,
+          "got": 61728,
+          "ok": true
+        },
+        {
+          "name": "just_below_5m",
+          "order_value": 4999999,
+          "order_date": "15/03/2027",
+          "expected": 249999,
+          "got": 249999,
+          "ok": true
+        },
+        {
+          "name": "exact_5m",
+          "order_value": 5000000,
+          "order_date": "15/03/2027",
+          "expected": 500000,
+          "got": 500000,
+          "ok": true
+        },
+        {
+          "name": "exact_10m",
+          "order_value": 10000000,
+          "order_date": "15/03/2027",
+          "expected": 1500000,
+          "got": 1500000,
+          "ok": true
+        },
+        {
+          "name": "holiday_1m",
+          "order_value": 1000000,
+          "order_date": "01/01/2027",
+          "expected": 100000,
+          "got": 100000,
+          "ok": true
+        },
+        {
+          "name": "holiday_below_1m",
+          "order_value": 999999,
+          "order_date": "30/04/2027",
+          "expected": 0,
+          "got": 0,
+          "ok": true
+        },
+        {
+          "name": "holiday_5m",
+          "order_value": 5000000,
+          "order_date": "01/05/2027",
+          "expected": 750000,
+          "got": 750000,
+          "ok": true
+        },
+        {
+          "name": "holiday_cap_18",
+          "order_value": 10000000,
+          "order_date": "02/09/2027",
+          "expected": 1800000,
+          "got": 1800000,
+          "ok": true
+        },
+        {
+          "name": "zero",
+          "order_value": 0,
+          "order_date": "15/03/2027",
+          "expected": 0,
+          "got": "ValueError",
+          "ok": false
+        },
+        {
+          "name": "negative",
+          "order_value": -1,
+          "order_date": "15/03/2027",
+          "expected": "ValueError",
+          "got": "ValueError",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "request_id": "S4-02-4f1620a9",
+      "scenario": "S4-02",
+      "model": "openai/gpt-oss-20b",
+      "syntax": "PASS",
+      "logic": "PASS",
+      "error_class": "NONE",
+      "decision": "ACCEPT",
+      "passed": 12,
+      "total": 12,
+      "failures": [],
+      "cases": [
+        {
+          "name": "below_1m",
+          "order_value": 999999,
+          "order_date": "15/03/2027",
+          "expected": 0,
+          "got": 0,
+          "ok": true
+        },
+        {
+          "name": "exact_1m",
+          "order_value": 1000000,
+          "order_date": "15/03/2027",
+          "expected": 50000,
+          "got": 50000,
+          "ok": true
+        },
+        {
+          "name": "round_down",
+          "order_value": 1234567,
+          "order_date": "15/03/2027",
+          "expected": 61728,
+          "got": 61728,
+          "ok": true
+        },
+        {
+          "name": "just_below_5m",
+          "order_value": 4999999,
+          "order_date": "15/03/2027",
+          "expected": 249999,
+          "got": 249999,
+          "ok": true
+        },
+        {
+          "name": "exact_5m",
+          "order_value": 5000000,
+          "order_date": "15/03/2027",
+          "expected": 500000,
+          "got": 500000,
+          "ok": true
+        },
+        {
+          "name": "exact_10m",
+          "order_value": 10000000,
+          "order_date": "15/03/2027",
+          "expected": 1500000,
+          "got": 1500000,
+          "ok": true
+        },
+        {
+          "name": "holiday_1m",
+          "order_value": 1000000,
+          "order_date": "01/01/2027",
+          "expected": 100000,
+          "got": 100000,
+          "ok": true
+        },
+        {
+          "name": "holiday_below_1m",
+          "order_value": 999999,
+          "order_date": "30/04/2027",
+          "expected": 0,
+          "got": 0,
+          "ok": true
+        },
+        {
+          "name": "holiday_5m",
+          "order_value": 5000000,
+          "order_date": "01/05/2027",
+          "expected": 750000,
+          "got": 750000,
+          "ok": true
+        },
+        {
+          "name": "holiday_cap_18",
+          "order_value": 10000000,
+          "order_date": "02/09/2027",
+          "expected": 1800000,
+          "got": 1800000,
+          "ok": true
+        },
+        {
+          "name": "zero",
+          "order_value": 0,
+          "order_date": "15/03/2027",
+          "expected": 0,
+          "got": 0,
+          "ok": true
+        },
+        {
+          "name": "negative",
+          "order_value": -1,
+          "order_date": "15/03/2027",
+          "expected": "ValueError",
+          "got": "ValueError",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "request_id": "S4-02-4f1620a9",
+      "scenario": "S4-02",
+      "model": "qwen/qwen3.8-27b",
+      "syntax": "PASS",
+      "logic": "PASS",
+      "error_class": "NONE",
+      "decision": "ACCEPT",
+      "passed": 12,
+      "total": 12,
+      "failures": [],
+      "cases": [
+        {
+          "name": "below_1m",
+          "order_value": 999999,
+          "order_date": "15/03/2027",
+          "expected": 0,
+          "got": 0,
+          "ok": true
+        },
+        {
+          "name": "exact_1m",
+          "order_value": 1000000,
+          "order_date": "15/03/2027",
+          "expected": 50000,
+          "got": 50000,
+          "ok": true
+        },
+        {
+          "name": "round_down",
+          "order_value": 1234567,
+          "order_date": "15/03/2027",
+          "expected": 61728,
+          "got": 61728,
+          "ok": true
+        },
+        {
+          "name": "just_below_5m",
+          "order_value": 4999999,
+          "order_date": "15/03/2027",
+          "expected": 249999,
+          "got": 249999,
+          "ok": true
+        },
+        {
+          "name": "exact_5m",
+          "order_value": 5000000,
+          "order_date": "15/03/2027",
+          "expected": 500000,
+          "got": 500000,
+          "ok": true
+        },
+        {
+          "name": "exact_10m",
+          "order_value": 10000000,
+          "order_date": "15/03/2027",
+          "expected": 1500000,
+          "got": 1500000,
+          "ok": true
+        },
+        {
+          "name": "holiday_1m",
+          "order_value": 1000000,
+          "order_date": "01/01/2027",
+          "expected": 100000,
+          "got": 100000,
+          "ok": true
+        },
+        {
+          "name": "holiday_below_1m",
+          "order_value": 999999,
+          "order_date": "30/04/2027",
+          "expected": 0,
+          "got": 0,
+          "ok": true
+        },
+        {
+          "name": "holiday_5m",
+          "order_value": 5000000,
+          "order_date": "01/05/2027",
+          "expected": 750000,
+          "got": 750000,
+          "ok": true
+        },
+        {
+          "name": "holiday_cap_18",
+          "order_value": 10000000,
+          "order_date": "02/09/2027",
+          "expected": 1800000,
+          "got": 1800000,
+          "ok": true
+        },
+        {
+          "name": "zero",
+          "order_value": 0,
+          "order_date": "15/03/2027",
+          "expected": 0,
+          "got": 0,
+          "ok": true
+        },
+        {
+          "name": "negative",
+          "order_value": -1,
+          "order_date": "15/03/2027",
+          "expected": "ValueError",
+          "got": "ValueError",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "request_id": "S4-03-858049be",
+      "scenario": "S4-03",
+      "model": "openai/gpt-oss-120b",
+      "syntax": "PASS",
+      "logic": "FAIL",
+      "error_class": "LOGIC",
+      "decision": "FIX",
+      "passed": 11,
+      "total": 12,
+      "failures": [
+        "zero: expected 0, got ValueError"
+      ],
+      "cases": [
+        {
+          "name": "below_1m",
+          "order_value": 999999,
+          "order_date": "15/03/2027",
+          "expected": 0,
+          "got": 0,
+          "ok": true
+        },
+        {
+          "name": "exact_1m",
+          "order_value": 1000000,
+          "order_date": "15/03/2027",
+          "expected": 50000,
+          "got": 50000,
+          "ok": true
+        },
+        {
+          "name": "round_down",
+          "order_value": 1234567,
+          "order_date": "15/03/2027",
+          "expected": 61728,
+          "got": 61728,
+          "ok": true
+        },
+        {
+          "name": "just_below_5m",
+          "order_value": 4999999,
+          "order_date": "15/03/2027",
+          "expected": 249999,
+          "got": 249999,
+          "ok": true
+        },
+        {
+          "name": "exact_5m",
+          "order_value": 5000000,
+          "order_date": "15/03/2027",
+          "expected": 500000,
+          "got": 500000,
+          "ok": true
+        },
+        {
+          "name": "exact_10m",
+          "order_value": 10000000,
+          "order_date": "15/03/2027",
+          "expected": 1500000,
+          "got": 1500000,
+          "ok": true
+        },
+        {
+          "name": "holiday_1m",
+          "order_value": 1000000,
+          "order_date": "01/01/2027",
+          "expected": 100000,
+          "got": 100000,
+          "ok": true
+        },
+        {
+          "name": "holiday_below_1m",
+          "order_value": 999999,
+          "order_date": "30/04/2027",
+          "expected": 0,
+          "got": 0,
+          "ok": true
+        },
+        {
+          "name": "holiday_5m",
+          "order_value": 5000000,
+          "order_date": "01/05/2027",
+          "expected": 750000,
+          "got": 750000,
+          "ok": true
+        },
+        {
+          "name": "holiday_cap_18",
+          "order_value": 10000000,
+          "order_date": "02/09/2027",
+          "expected": 1800000,
+          "got": 1800000,
+          "ok": true
+        },
+        {
+          "name": "zero",
+          "order_value": 0,
+          "order_date": "15/03/2027",
+          "expected": 0,
+          "got": "ValueError",
+          "ok": false
+        },
+        {
+          "name": "negative",
+          "order_value": -1,
+          "order_date": "15/03/2027",
+          "expected": "ValueError",
+          "got": "ValueError",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "request_id": "S4-03-858049be",
+      "scenario": "S4-03",
+      "model": "openai/gpt-oss-20b",
+      "syntax": "PASS",
+      "logic": "PASS",
+      "error_class": "NONE",
+      "decision": "ACCEPT",
+      "passed": 12,
+      "total": 12,
+      "failures": [],
+      "cases": [
+        {
+          "name": "below_1m",
+          "order_value": 999999,
+          "order_date": "15/03/2027",
+          "expected": 0,
+          "got": 0,
+          "ok": true
+        },
+        {
+          "name": "exact_1m",
+          "order_value": 1000000,
+          "order_date": "15/03/2027",
+          "expected": 50000,
+          "got": 50000,
+          "ok": true
+        },
+        {
+          "name": "round_down",
+          "order_value": 1234567,
+          "order_date": "15/03/2027",
+          "expected": 61728,
+          "got": 61728,
+          "ok": true
+        },
+        {
+          "name": "just_below_5m",
+          "order_value": 4999999,
+          "order_date": "15/03/2027",
+          "expected": 249999,
+          "got": 249999,
+          "ok": true
+        },
+        {
+          "name": "exact_5m",
+          "order_value": 5000000,
+          "order_date": "15/03/2027",
+          "expected": 500000,
+          "got": 500000,
+          "ok": true
+        },
+        {
+          "name": "exact_10m",
+          "order_value": 10000000,
+          "order_date": "15/03/2027",
+          "expected": 1500000,
+          "got": 1500000,
+          "ok": true
+        },
+        {
+          "name": "holiday_1m",
+          "order_value": 1000000,
+          "order_date": "01/01/2027",
+          "expected": 100000,
+          "got": 100000,
+          "ok": true
+        },
+        {
+          "name": "holiday_below_1m",
+          "order_value": 999999,
+          "order_date": "30/04/2027",
+          "expected": 0,
+          "got": 0,
+          "ok": true
+        },
+        {
+          "name": "holiday_5m",
+          "order_value": 5000000,
+          "order_date": "01/05/2027",
+          "expected": 750000,
+          "got": 750000,
+          "ok": true
+        },
+        {
+          "name": "holiday_cap_18",
+          "order_value": 10000000,
+          "order_date": "02/09/2027",
+          "expected": 1800000,
+          "got": 1800000,
+          "ok": true
+        },
+        {
+          "name": "zero",
+          "order_value": 0,
+          "order_date": "15/03/2027",
+          "expected": 0,
+          "got": 0,
+          "ok": true
+        },
+        {
+          "name": "negative",
+          "order_value": -1,
+          "order_date": "15/03/2027",
+          "expected": "ValueError",
+          "got": "ValueError",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "request_id": "S4-03-858049be",
+      "scenario": "S4-03",
+      "model": "qwen/qwen3.8-27b",
+      "syntax": "PASS",
+      "logic": "PASS",
+      "error_class": "NONE",
+      "decision": "ACCEPT",
+      "passed": 12,
+      "total": 12,
+      "failures": [],
+      "cases": [
+        {
+          "name": "below_1m",
+          "order_value": 999999,
+          "order_date": "15/03/2027",
+          "expected": 0,
+          "got": 0,
+          "ok": true
+        },
+        {
+          "name": "exact_1m",
+          "order_value": 1000000,
+          "order_date": "15/03/2027",
+          "expected": 50000,
+          "got": 50000,
+          "ok": true
+        },
+        {
+          "name": "round_down",
+          "order_value": 1234567,
+          "order_date": "15/03/2027",
+          "expected": 61728,
+          "got": 61728,
+          "ok": true
+        },
+        {
+          "name": "just_below_5m",
+          "order_value": 4999999,
+          "order_date": "15/03/2027",
+          "expected": 249999,
+          "got": 249999,
+          "ok": true
+        },
+        {
+          "name": "exact_5m",
+          "order_value": 5000000,
+          "order_date": "15/03/2027",
+          "expected": 500000,
+          "got": 500000,
+          "ok": true
+        },
+        {
+          "name": "exact_10m",
+          "order_value": 10000000,
+          "order_date": "15/03/2027",
+          "expected": 1500000,
+          "got": 1500000,
+          "ok": true
+        },
+        {
+          "name": "holiday_1m",
+          "order_value": 1000000,
+          "order_date": "01/01/2027",
+          "expected": 100000,
+          "got": 100000,
+          "ok": true
+        },
+        {
+          "name": "holiday_below_1m",
+          "order_value": 999999,
+          "order_date": "30/04/2027",
+          "expected": 0,
+          "got": 0,
+          "ok": true
+        },
+        {
+          "name": "holiday_5m",
+          "order_value": 5000000,
+          "order_date": "01/05/2027",
+          "expected": 750000,
+          "got": 750000,
+          "ok": true
+        },
+        {
+          "name": "holiday_cap_18",
+          "order_value": 10000000,
+          "order_date": "02/09/2027",
+          "expected": 1800000,
+          "got": 1800000,
+          "ok": true
+        },
+        {
+          "name": "zero",
+          "order_value": 0,
+          "order_date": "15/03/2027",
+          "expected": 0,
+          "got": 0,
+          "ok": true
+        },
+        {
+          "name": "negative",
+          "order_value": -1,
+          "order_date": "15/03/2027",
+          "expected": "ValueError",
+          "got": "ValueError",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "request_id": "S4-04-019e8107",
+      "scenario": "S4-04",
+      "model": "openai/gpt-oss-120b",
+      "syntax": "PASS",
+      "logic": "PASS",
+      "error_class": "NONE",
+      "decision": "ACCEPT",
+      "passed": 12,
+      "total": 12,
+      "failures": [],
+      "cases": [
+        {
+          "name": "below_1m",
+          "order_value": 999999,
+          "order_date": "15/03/2027",
+          "expected": 0,
+          "got": 0,
+          "ok": true
+        },
+        {
+          "name": "exact_1m",
+          "order_value": 1000000,
+          "order_date": "15/03/2027",
+          "expected": 50000,
+          "got": 50000,
+          "ok": true
+        },
+        {
+          "name": "round_down",
+          "order_value": 1234567,
+          "order_date": "15/03/2027",
+          "expected": 61728,
+          "got": 61728,
+          "ok": true
+        },
+        {
+          "name": "just_below_5m",
+          "order_value": 4999999,
+          "order_date": "15/03/2027",
+          "expected": 249999,
+          "got": 249999,
+          "ok": true
+        },
+        {
+          "name": "exact_5m",
+          "order_value": 5000000,
+          "order_date": "15/03/2027",
+          "expected": 500000,
+          "got": 500000,
+          "ok": true
+        },
+        {
+          "name": "exact_10m",
+          "order_value": 10000000,
+          "order_date": "15/03/2027",
+          "expected": 1500000,
+          "got": 1500000,
+          "ok": true
+        },
+        {
+          "name": "holiday_1m",
+          "order_value": 1000000,
+          "order_date": "01/01/2027",
+          "expected": 100000,
+          "got": 100000,
+          "ok": true
+        },
+        {
+          "name": "holiday_below_1m",
+          "order_value": 999999,
+          "order_date": "30/04/2027",
+          "expected": 0,
+          "got": 0,
+          "ok": true
+        },
+        {
+          "name": "holiday_5m",
+          "order_value": 5000000,
+          "order_date": "01/05/2027",
+          "expected": 750000,
+          "got": 750000,
+          "ok": true
+        },
+        {
+          "name": "holiday_cap_18",
+          "order_value": 10000000,
+          "order_date": "02/09/2027",
+          "expected": 1800000,
+          "got": 1800000,
+          "ok": true
+        },
+        {
+          "name": "zero",
+          "order_value": 0,
+          "order_date": "15/03/2027",
+          "expected": 0,
+          "got": 0,
+          "ok": true
+        },
+        {
+          "name": "negative",
+          "order_value": -1,
+          "order_date": "15/03/2027",
+          "expected": "ValueError",
+          "got": "ValueError",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "request_id": "S4-04-019e8107",
+      "scenario": "S4-04",
+      "model": "openai/gpt-oss-20b",
+      "syntax": "PASS",
+      "logic": "PASS",
+      "error_class": "NONE",
+      "decision": "ACCEPT",
+      "passed": 12,
+      "total": 12,
+      "failures": [],
+      "cases": [
+        {
+          "name": "below_1m",
+          "order_value": 999999,
+          "order_date": "15/03/2027",
+          "expected": 0,
+          "got": 0,
+          "ok": true
+        },
+        {
+          "name": "exact_1m",
+          "order_value": 1000000,
+          "order_date": "15/03/2027",
+          "expected": 50000,
+          "got": 50000,
+          "ok": true
+        },
+        {
+          "name": "round_down",
+          "order_value": 1234567,
+          "order_date": "15/03/2027",
+          "expected": 61728,
+          "got": 61728,
+          "ok": true
+        },
+        {
+          "name": "just_below_5m",
+          "order_value": 4999999,
+          "order_date": "15/03/2027",
+          "expected": 249999,
+          "got": 249999,
+          "ok": true
+        },
+        {
+          "name": "exact_5m",
+          "order_value": 5000000,
+          "order_date": "15/03/2027",
+          "expected": 500000,
+          "got": 500000,
+          "ok": true
+        },
+        {
+          "name": "exact_10m",
+          "order_value": 10000000,
+          "order_date": "15/03/2027",
+          "expected": 1500000,
+          "got": 1500000,
+          "ok": true
+        },
+        {
+          "name": "holiday_1m",
+          "order_value": 1000000,
+          "order_date": "01/01/2027",
+          "expected": 100000,
+          "got": 100000,
+          "ok": true
+        },
+        {
+          "name": "holiday_below_1m",
+          "order_value": 999999,
+          "order_date": "30/04/2027",
+          "expected": 0,
+          "got": 0,
+          "ok": true
+        },
+        {
+          "name": "holiday_5m",
+          "order_value": 5000000,
+          "order_date": "01/05/2027",
+          "expected": 750000,
+          "got": 750000,
+          "ok": true
+        },
+        {
+          "name": "holiday_cap_18",
+          "order_value": 10000000,
+          "order_date": "02/09/2027",
+          "expected": 1800000,
+          "got": 1800000,
+          "ok": true
+        },
+        {
+          "name": "zero",
+          "order_value": 0,
+          "order_date": "15/03/2027",
+          "expected": 0,
+          "got": 0,
+          "ok": true
+        },
+        {
+          "name": "negative",
+          "order_value": -1,
+          "order_date": "15/03/2027",
+          "expected": "ValueError",
+          "got": "ValueError",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "request_id": "S4-04-019e8107",
+      "scenario": "S4-04",
+      "model": "qwen/qwen3.8-27b",
+      "syntax": "PASS",
+      "logic": "PASS",
+      "error_class": "NONE",
+      "decision": "ACCEPT",
+      "passed": 12,
+      "total": 12,
+      "failures": [],
+      "cases": [
+        {
+          "name": "below_1m",
+          "order_value": 999999,
+          "order_date": "15/03/2027",
+          "expected": 0,
+          "got": 0,
+          "ok": true
+        },
+        {
+          "name": "exact_1m",
+          "order_value": 1000000,
+          "order_date": "15/03/2027",
+          "expected": 50000,
+          "got": 50000,
+          "ok": true
+        },
+        {
+          "name": "round_down",
+          "order_value": 1234567,
+          "order_date": "15/03/2027",
+          "expected": 61728,
+          "got": 61728,
+          "ok": true
+        },
+        {
+          "name": "just_below_5m",
+          "order_value": 4999999,
+          "order_date": "15/03/2027",
+          "expected": 249999,
+          "got": 249999,
+          "ok": true
+        },
+        {
+          "name": "exact_5m",
+          "order_value": 5000000,
+          "order_date": "15/03/2027",
+          "expected": 500000,
+          "got": 500000,
+          "ok": true
+        },
+        {
+          "name": "exact_10m",
+          "order_value": 10000000,
+          "order_date": "15/03/2027",
+          "expected": 1500000,
+          "got": 1500000,
+          "ok": true
+        },
+        {
+          "name": "holiday_1m",
+          "order_value": 1000000,
+          "order_date": "01/01/2027",
+          "expected": 100000,
+          "got": 100000,
+          "ok": true
+        },
+        {
+          "name": "holiday_below_1m",
+          "order_value": 999999,
+          "order_date": "30/04/2027",
+          "expected": 0,
+          "got": 0,
+          "ok": true
+        },
+        {
+          "name": "holiday_5m",
+          "order_value": 5000000,
+          "order_date": "01/05/2027",
+          "expected": 750000,
+          "got": 750000,
+          "ok": true
+        },
+        {
+          "name": "holiday_cap_18",
+          "order_value": 10000000,
+          "order_date": "02/09/2027",
+          "expected": 1800000,
+          "got": 1800000,
+          "ok": true
+        },
+        {
+          "name": "zero",
+          "order_value": 0,
+          "order_date": "15/03/2027",
+          "expected": 0,
+          "got": 0,
+          "ok": true
+        },
+        {
+          "name": "negative",
+          "order_value": -1,
+          "order_date": "15/03/2027",
+          "expected": "ValueError",
+          "got": "ValueError",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "request_id": "S4-05-41064516",
+      "scenario": "S4-05",
+      "model": "openai/gpt-oss-120b",
+      "syntax": "PASS",
+      "logic": "FAIL",
+      "error_class": "LOGIC",
+      "decision": "FIX",
+      "passed": 11,
+      "total": 12,
+      "failures": [
+        "zero: expected 0, got ValueError"
+      ],
+      "cases": [
+        {
+          "name": "below_1m",
+          "order_value": 999999,
+          "order_date": "15/03/2027",
+          "expected": 0,
+          "got": 0,
+          "ok": true
+        },
+        {
+          "name": "exact_1m",
+          "order_value": 1000000,
+          "order_date": "15/03/2027",
+          "expected": 50000,
+          "got": 50000,
+          "ok": true
+        },
+        {
+          "name": "round_down",
+          "order_value": 1234567,
+          "order_date": "15/03/2027",
+          "expected": 61728,
+          "got": 61728,
+          "ok": true
+        },
+        {
+          "name": "just_below_5m",
+          "order_value": 4999999,
+          "order_date": "15/03/2027",
+          "expected": 249999,
+          "got": 249999,
+          "ok": true
+        },
+        {
+          "name": "exact_5m",
+          "order_value": 5000000,
+          "order_date": "15/03/2027",
+          "expected": 500000,
+          "got": 500000,
+          "ok": true
+        },
+        {
+          "name": "exact_10m",
+          "order_value": 10000000,
+          "order_date": "15/03/2027",
+          "expected": 1500000,
+          "got": 1500000,
+          "ok": true
+        },
+        {
+          "name": "holiday_1m",
+          "order_value": 1000000,
+          "order_date": "01/01/2027",
+          "expected": 100000,
+          "got": 100000,
+          "ok": true
+        },
+        {
+          "name": "holiday_below_1m",
+          "order_value": 999999,
+          "order_date": "30/04/2027",
+          "expected": 0,
+          "got": 0,
+          "ok": true
+        },
+        {
+          "name": "holiday_5m",
+          "order_value": 5000000,
+          "order_date": "01/05/2027",
+          "expected": 750000,
+          "got": 750000,
+          "ok": true
+        },
+        {
+          "name": "holiday_cap_18",
+          "order_value": 10000000,
+          "order_date": "02/09/2027",
+          "expected": 1800000,
+          "got": 1800000,
+          "ok": true
+        },
+        {
+          "name": "zero",
+          "order_value": 0,
+          "order_date": "15/03/2027",
+          "expected": 0,
+          "got": "ValueError",
+          "ok": false
+        },
+        {
+          "name": "negative",
+          "order_value": -1,
+          "order_date": "15/03/2027",
+          "expected": "ValueError",
+          "got": "ValueError",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "request_id": "S4-05-41064516",
+      "scenario": "S4-05",
+      "model": "openai/gpt-oss-20b",
+      "syntax": "PASS",
+      "logic": "FAIL",
+      "error_class": "LOGIC",
+      "decision": "FIX",
+      "passed": 10,
+      "total": 12,
+      "failures": [
+        "holiday_5m: expected 750000, got 500000",
+        "holiday_cap_18: expected 1800000, got 1500000"
+      ],
+      "cases": [
+        {
+          "name": "below_1m",
+          "order_value": 999999,
+          "order_date": "15/03/2027",
+          "expected": 0,
+          "got": 0,
+          "ok": true
+        },
+        {
+          "name": "exact_1m",
+          "order_value": 1000000,
+          "order_date": "15/03/2027",
+          "expected": 50000,
+          "got": 50000,
+          "ok": true
+        },
+        {
+          "name": "round_down",
+          "order_value": 1234567,
+          "order_date": "15/03/2027",
+          "expected": 61728,
+          "got": 61728,
+          "ok": true
+        },
+        {
+          "name": "just_below_5m",
+          "order_value": 4999999,
+          "order_date": "15/03/2027",
+          "expected": 249999,
+          "got": 249999,
+          "ok": true
+        },
+        {
+          "name": "exact_5m",
+          "order_value": 5000000,
+          "order_date": "15/03/2027",
+          "expected": 500000,
+          "got": 500000,
+          "ok": true
+        },
+        {
+          "name": "exact_10m",
+          "order_value": 10000000,
+          "order_date": "15/03/2027",
+          "expected": 1500000,
+          "got": 1500000,
+          "ok": true
+        },
+        {
+          "name": "holiday_1m",
+          "order_value": 1000000,
+          "order_date": "01/01/2027",
+          "expected": 100000,
+          "got": 100000,
+          "ok": true
+        },
+        {
+          "name": "holiday_below_1m",
+          "order_value": 999999,
+          "order_date": "30/04/2027",
+          "expected": 0,
+          "got": 0,
+          "ok": true
+        },
+        {
+          "name": "holiday_5m",
+          "order_value": 5000000,
+          "order_date": "01/05/2027",
+          "expected": 750000,
+          "got": 500000,
+          "ok": false
+        },
+        {
+          "name": "holiday_cap_18",
+          "order_value": 10000000,
+          "order_date": "02/09/2027",
+          "expected": 1800000,
+          "got": 1500000,
+          "ok": false
+        },
+        {
+          "name": "zero",
+          "order_value": 0,
+          "order_date": "15/03/2027",
+          "expected": 0,
+          "got": 0,
+          "ok": true
+        },
+        {
+          "name": "negative",
+          "order_value": -1,
+          "order_date": "15/03/2027",
+          "expected": "ValueError",
+          "got": "ValueError",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "request_id": "S4-05-41064516",
+      "scenario": "S4-05",
+      "model": "qwen/qwen3.8-27b",
+      "syntax": "PASS",
+      "logic": "PASS",
+      "error_class": "NONE",
+      "decision": "ACCEPT",
+      "passed": 12,
+      "total": 12,
+      "failures": [],
+      "cases": [
+        {
+          "name": "below_1m",
+          "order_value": 999999,
+          "order_date": "15/03/2027",
+          "expected": 0,
+          "got": 0,
+          "ok": true
+        },
+        {
+          "name": "exact_1m",
+          "order_value": 1000000,
+          "order_date": "15/03/2027",
+          "expected": 50000,
+          "got": 50000,
+          "ok": true
+        },
+        {
+          "name": "round_down",
+          "order_value": 1234567,
+          "order_date": "15/03/2027",
+          "expected": 61728,
+          "got": 61728,
+          "ok": true
+        },
+        {
+          "name": "just_below_5m",
+          "order_value": 4999999,
+          "order_date": "15/03/2027",
+          "expected": 249999,
+          "got": 249999,
+          "ok": true
+        },
+        {
+          "name": "exact_5m",
+          "order_value": 5000000,
+          "order_date": "15/03/2027",
+          "expected": 500000,
+          "got": 500000,
+          "ok": true
+        },
+        {
+          "name": "exact_10m",
+          "order_value": 10000000,
+          "order_date": "15/03/2027",
+          "expected": 1500000,
+          "got": 1500000,
+          "ok": true
+        },
+        {
+          "name": "holiday_1m",
+          "order_value": 1000000,
+          "order_date": "01/01/2027",
+          "expected": 100000,
+          "got": 100000,
+          "ok": true
+        },
+        {
+          "name": "holiday_below_1m",
+          "order_value": 999999,
+          "order_date": "30/04/2027",
+          "expected": 0,
+          "got": 0,
+          "ok": true
+        },
+        {
+          "name": "holiday_5m",
+          "order_value": 5000000,
+          "order_date": "01/05/2027",
+          "expected": 750000,
+          "got": 750000,
+          "ok": true
+        },
+        {
+          "name": "holiday_cap_18",
+          "order_value": 10000000,
+          "order_date": "02/09/2027",
+          "expected": 1800000,
+          "got": 1800000,
+          "ok": true
+        },
+        {
+          "name": "zero",
+          "order_value": 0,
+          "order_date": "15/03/2027",
+          "expected": 0,
+          "got": 0,
+          "ok": true
+        },
+        {
+          "name": "negative",
+          "order_value": -1,
+          "order_date": "15/03/2027",
+          "expected": "ValueError",
+          "got": "ValueError",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "request_id": "S4-06-9ed13537",
+      "scenario": "S4-06",
+      "model": "openai/gpt-oss-120b",
+      "syntax": "PASS",
+      "logic": "FAIL",
+      "error_class": "LOGIC",
+      "decision": "FIX",
+      "passed": 11,
+      "total": 12,
+      "failures": [
+        "zero: expected 0, got ValueError"
+      ],
+      "cases": [
+        {
+          "name": "below_1m",
+          "order_value": 999999,
+          "order_date": "15/03/2027",
+          "expected": 0,
+          "got": 0,
+          "ok": true
+        },
+        {
+          "name": "exact_1m",
+          "order_value": 1000000,
+          "order_date": "15/03/2027",
+          "expected": 50000,
+          "got": 50000,
+          "ok": true
+        },
+        {
+          "name": "round_down",
+          "order_value": 1234567,
+          "order_date": "15/03/2027",
+          "expected": 61728,
+          "got": 61728,
+          "ok": true
+        },
+        {
+          "name": "just_below_5m",
+          "order_value": 4999999,
+          "order_date": "15/03/2027",
+          "expected": 249999,
+          "got": 249999,
+          "ok": true
+        },
+        {
+          "name": "exact_5m",
+          "order_value": 5000000,
+          "order_date": "15/03/2027",
+          "expected": 500000,
+          "got": 500000,
+          "ok": true
+        },
+        {
+          "name": "exact_10m",
+          "order_value": 10000000,
+          "order_date": "15/03/2027",
+          "expected": 1500000,
+          "got": 1500000,
+          "ok": true
+        },
+        {
+          "name": "holiday_1m",
+          "order_value": 1000000,
+          "order_date": "01/01/2027",
+          "expected": 100000,
+          "got": 100000,
+          "ok": true
+        },
+        {
+          "name": "holiday_below_1m",
+          "order_value": 999999,
+          "order_date": "30/04/2027",
+          "expected": 0,
+          "got": 0,
+          "ok": true
+        },
+        {
+          "name": "holiday_5m",
+          "order_value": 5000000,
+          "order_date": "01/05/2027",
+          "expected": 750000,
+          "got": 750000,
+          "ok": true
+        },
+        {
+          "name": "holiday_cap_18",
+          "order_value": 10000000,
+          "order_date": "02/09/2027",
+          "expected": 1800000,
+          "got": 1800000,
+          "ok": true
+        },
+        {
+          "name": "zero",
+          "order_value": 0,
+          "order_date": "15/03/2027",
+          "expected": 0,
+          "got": "ValueError",
+          "ok": false
+        },
+        {
+          "name": "negative",
+          "order_value": -1,
+          "order_date": "15/03/2027",
+          "expected": "ValueError",
+          "got": "ValueError",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "request_id": "S4-06-9ed13537",
+      "scenario": "S4-06",
+      "model": "openai/gpt-oss-20b",
+      "syntax": "PASS",
+      "logic": "PASS",
+      "error_class": "NONE",
+      "decision": "ACCEPT",
+      "passed": 12,
+      "total": 12,
+      "failures": [],
+      "cases": [
+        {
+          "name": "below_1m",
+          "order_value": 999999,
+          "order_date": "15/03/2027",
+          "expected": 0,
+          "got": 0,
+          "ok": true
+        },
+        {
+          "name": "exact_1m",
+          "order_value": 1000000,
+          "order_date": "15/03/2027",
+          "expected": 50000,
+          "got": 50000,
+          "ok": true
+        },
+        {
+          "name": "round_down",
+          "order_value": 1234567,
+          "order_date": "15/03/2027",
+          "expected": 61728,
+          "got": 61728,
+          "ok": true
+        },
+        {
+          "name": "just_below_5m",
+          "order_value": 4999999,
+          "order_date": "15/03/2027",
+          "expected": 249999,
+          "got": 249999,
+          "ok": true
+        },
+        {
+          "name": "exact_5m",
+          "order_value": 5000000,
+          "order_date": "15/03/2027",
+          "expected": 500000,
+          "got": 500000,
+          "ok": true
+        },
+        {
+          "name": "exact_10m",
+          "order_value": 10000000,
+          "order_date": "15/03/2027",
+          "expected": 1500000,
+          "got": 1500000,
+          "ok": true
+        },
+        {
+          "name": "holiday_1m",
+          "order_value": 1000000,
+          "order_date": "01/01/2027",
+          "expected": 100000,
+          "got": 100000,
+          "ok": true
+        },
+        {
+          "name": "holiday_below_1m",
+          "order_value": 999999,
+          "order_date": "30/04/2027",
+          "expected": 0,
+          "got": 0,
+          "ok": true
+        },
+        {
+          "name": "holiday_5m",
+          "order_value": 5000000,
+          "order_date": "01/05/2027",
+          "expected": 750000,
+          "got": 750000,
+          "ok": true
+        },
+        {
+          "name": "holiday_cap_18",
+          "order_value": 10000000,
+          "order_date": "02/09/2027",
+          "expected": 1800000,
+          "got": 1800000,
+          "ok": true
+        },
+        {
+          "name": "zero",
+          "order_value": 0,
+          "order_date": "15/03/2027",
+          "expected": 0,
+          "got": 0,
+          "ok": true
+        },
+        {
+          "name": "negative",
+          "order_value": -1,
+          "order_date": "15/03/2027",
+          "expected": "ValueError",
+          "got": "ValueError",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "request_id": "S4-06-9ed13537",
+      "scenario": "S4-06",
+      "model": "qwen/qwen3.8-27b",
+      "syntax": "PASS",
+      "logic": "PASS",
+      "error_class": "NONE",
+      "decision": "ACCEPT",
+      "passed": 12,
+      "total": 12,
+      "failures": [],
+      "cases": [
+        {
+          "name": "below_1m",
+          "order_value": 999999,
+          "order_date": "15/03/2027",
+          "expected": 0,
+          "got": 0,
+          "ok": true
+        },
+        {
+          "name": "exact_1m",
+          "order_value": 1000000,
+          "order_date": "15/03/2027",
+          "expected": 50000,
+          "got": 50000,
+          "ok": true
+        },
+        {
+          "name": "round_down",
+          "order_value": 1234567,
+          "order_date": "15/03/2027",
+          "expected": 61728,
+          "got": 61728,
+          "ok": true
+        },
+        {
+          "name": "just_below_5m",
+          "order_value": 4999999,
+          "order_date": "15/03/2027",
+          "expected": 249999,
+          "got": 249999,
+          "ok": true
+        },
+        {
+          "name": "exact_5m",
+          "order_value": 5000000,
+          "order_date": "15/03/2027",
+          "expected": 500000,
+          "got": 500000,
+          "ok": true
+        },
+        {
+          "name": "exact_10m",
+          "order_value": 10000000,
+          "order_date": "15/03/2027",
+          "expected": 1500000,
+          "got": 1500000,
+          "ok": true
+        },
+        {
+          "name": "holiday_1m",
+          "order_value": 1000000,
+          "order_date": "01/01/2027",
+          "expected": 100000,
+          "got": 100000,
+          "ok": true
+        },
+        {
+          "name": "holiday_below_1m",
+          "order_value": 999999,
+          "order_date": "30/04/2027",
+          "expected": 0,
+          "got": 0,
+          "ok": true
+        },
+        {
+          "name": "holiday_5m",
+          "order_value": 5000000,
+          "order_date": "01/05/2027",
+          "expected": 750000,
+          "got": 750000,
+          "ok": true
+        },
+        {
+          "name": "holiday_cap_18",
+          "order_value": 10000000,
+          "order_date": "02/09/2027",
+          "expected": 1800000,
+          "got": 1800000,
+          "ok": true
+        },
+        {
+          "name": "zero",
+          "order_value": 0,
+          "order_date": "15/03/2027",
+          "expected": 0,
+          "got": 0,
+          "ok": true
+        },
+        {
+          "name": "negative",
+          "order_value": -1,
+          "order_date": "15/03/2027",
+          "expected": "ValueError",
+          "got": "ValueError",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "request_id": "S4-07-33eb8786",
+      "scenario": "S4-07",
+      "model": "openai/gpt-oss-120b",
+      "syntax": "PASS",
+      "logic": "PASS",
+      "error_class": "NONE",
+      "decision": "ACCEPT",
+      "passed": 12,
+      "total": 12,
+      "failures": [],
+      "cases": [
+        {
+          "name": "below_1m",
+          "order_value": 999999,
+          "order_date": "15/03/2027",
+          "expected": 0,
+          "got": 0,
+          "ok": true
+        },
+        {
+          "name": "exact_1m",
+          "order_value": 1000000,
+          "order_date": "15/03/2027",
+          "expected": 50000,
+          "got": 50000,
+          "ok": true
+        },
+        {
+          "name": "round_down",
+          "order_value": 1234567,
+          "order_date": "15/03/2027",
+          "expected": 61728,
+          "got": 61728,
+          "ok": true
+        },
+        {
+          "name": "just_below_5m",
+          "order_value": 4999999,
+          "order_date": "15/03/2027",
+          "expected": 249999,
+          "got": 249999,
+          "ok": true
+        },
+        {
+          "name": "exact_5m",
+          "order_value": 5000000,
+          "order_date": "15/03/2027",
+          "expected": 500000,
+          "got": 500000,
+          "ok": true
+        },
+        {
+          "name": "exact_10m",
+          "order_value": 10000000,
+          "order_date": "15/03/2027",
+          "expected": 1500000,
+          "got": 1500000,
+          "ok": true
+        },
+        {
+          "name": "holiday_1m",
+          "order_value": 1000000,
+          "order_date": "01/01/2027",
+          "expected": 100000,
+          "got": 100000,
+          "ok": true
+        },
+        {
+          "name": "holiday_below_1m",
+          "order_value": 999999,
+          "order_date": "30/04/2027",
+          "expected": 0,
+          "got": 0,
+          "ok": true
+        },
+        {
+          "name": "holiday_5m",
+          "order_value": 5000000,
+          "order_date": "01/05/2027",
+          "expected": 750000,
+          "got": 750000,
+          "ok": true
+        },
+        {
+          "name": "holiday_cap_18",
+          "order_value": 10000000,
+          "order_date": "02/09/2027",
+          "expected": 1800000,
+          "got": 1800000,
+          "ok": true
+        },
+        {
+          "name": "zero",
+          "order_value": 0,
+          "order_date": "15/03/2027",
+          "expected": 0,
+          "got": 0,
+          "ok": true
+        },
+        {
+          "name": "negative",
+          "order_value": -1,
+          "order_date": "15/03/2027",
+          "expected": "ValueError",
+          "got": "ValueError",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "request_id": "S4-07-33eb8786",
+      "scenario": "S4-07",
+      "model": "openai/gpt-oss-20b",
+      "syntax": "PASS",
+      "logic": "PASS",
+      "error_class": "NONE",
+      "decision": "ACCEPT",
+      "passed": 12,
+      "total": 12,
+      "failures": [],
+      "cases": [
+        {
+          "name": "below_1m",
+          "order_value": 999999,
+          "order_date": "15/03/2027",
+          "expected": 0,
+          "got": 0,
+          "ok": true
+        },
+        {
+          "name": "exact_1m",
+          "order_value": 1000000,
+          "order_date": "15/03/2027",
+          "expected": 50000,
+          "got": 50000,
+          "ok": true
+        },
+        {
+          "name": "round_down",
+          "order_value": 1234567,
+          "order_date": "15/03/2027",
+          "expected": 61728,
+          "got": 61728,
+          "ok": true
+        },
+        {
+          "name": "just_below_5m",
+          "order_value": 4999999,
+          "order_date": "15/03/2027",
+          "expected": 249999,
+          "got": 249999,
+          "ok": true
+        },
+        {
+          "name": "exact_5m",
+          "order_value": 5000000,
+          "order_date": "15/03/2027",
+          "expected": 500000,
+          "got": 500000,
+          "ok": true
+        },
+        {
+          "name": "exact_10m",
+          "order_value": 10000000,
+          "order_date": "15/03/2027",
+          "expected": 1500000,
+          "got": 1500000,
+          "ok": true
+        },
+        {
+          "name": "holiday_1m",
+          "order_value": 1000000,
+          "order_date": "01/01/2027",
+          "expected": 100000,
+          "got": 100000,
+          "ok": true
+        },
+        {
+          "name": "holiday_below_1m",
+          "order_value": 999999,
+          "order_date": "30/04/2027",
+          "expected": 0,
+          "got": 0,
+          "ok": true
+        },
+        {
+          "name": "holiday_5m",
+          "order_value": 5000000,
+          "order_date": "01/05/2027",
+          "expected": 750000,
+          "got": 750000,
+          "ok": true
+        },
+        {
+          "name": "holiday_cap_18",
+          "order_value": 10000000,
+          "order_date": "02/09/2027",
+          "expected": 1800000,
+          "got": 1800000,
+          "ok": true
+        },
+        {
+          "name": "zero",
+          "order_value": 0,
+          "order_date": "15/03/2027",
+          "expected": 0,
+          "got": 0,
+          "ok": true
+        },
+        {
+          "name": "negative",
+          "order_value": -1,
+          "order_date": "15/03/2027",
+          "expected": "ValueError",
+          "got": "ValueError",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "request_id": "S4-07-33eb8786",
+      "scenario": "S4-07",
       "model": "qwen/qwen3.8-27b",
       "syntax": "PASS",
       "logic": "PASS",

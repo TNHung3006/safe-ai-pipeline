@@ -172,7 +172,7 @@ def write_demo_reports(results: list[dict], models: list[str], reports_dir: str 
         _write(out / f"{name}.json", data)
         _write(out / f"{name}.md", md)
         written += [out / f"{name}.json", out / f"{name}.md"]
-    written.append(Path(generate_redaction_report(str(SAMPLES_DIR / "s4_redaction_samples.json"), str(out))))
+    written.append(Path(generate_redaction_report(str(SAMPLES_DIR / "s4_samples.json"), str(out))))
     return written
 
 
