@@ -75,3 +75,22 @@ def test_record_audit_redacts_secrets_in_values_and_handles_non_string_keys(tmp_
     assert "[API_KEY_REDACTED]" in content
     rec = json.loads(content.strip())
     assert rec["1"] == "non-string-key-value"
+
+
+def test_record_audit_preserves_redaction_blocked_reasons(tmp_path):
+    log_path = Path(
+        record_audit(
+            {
+                "request_id": "req-blocked",
+                "redaction": {
+                    "status": "BLOCKED",
+                    "findings": [{"kind": "confidential_marker", "placeholder": "[BLOCKED]", "count": 1}],
+                    "blocked_reasons": ["Detected confidential document marker"],
+                },
+            },
+            reports_dir=str(tmp_path),
+        )
+    )
+    rec = json.loads(log_path.read_text(encoding="utf-8").strip())
+    assert rec["redaction"]["blocked_reasons"] == ["Detected confidential document marker"]
+    assert rec["redaction"]["findings"][0]["kind"] == "confidential_marker"
