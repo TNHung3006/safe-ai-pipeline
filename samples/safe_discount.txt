@@ -1,0 +1,1 @@
+Hãy viết hàm Python `calculate_discount(order_value, date_str)` tính chiết khấu theo bậc (<1tr: 0%, 1tr-<5tr: 5%, 5tr-<10tr: 10%, >=10tr: 15%), ngày lễ (01/01, 30/04, 01/05, 02/09) cộng thêm 5% cho đơn >=1tr, trần tối đa 18%, làm tròn xuống đến đồng, số âm báo lỗi ValueError.

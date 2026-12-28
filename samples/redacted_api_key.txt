@@ -1,0 +1,1 @@
+Review giúp đoạn code gọi dịch vụ tính chiết khấu của tài khoản dev.mock@example.com (SĐT 0900123456) sử dụng FAKE_API_KEY_DEMO_99 và kết nối tới server 10.0.1.15.
