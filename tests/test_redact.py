@@ -82,10 +82,18 @@ def test_decimal_number_not_false_positive_phone():
 def test_non_sensitive_numbers_and_config_not_false_positive():
     for text in [
         "Log lúc 1798441001000 ghi nhận lỗi timeout",
+        "Log lúc 1798441001003 vẫn là timestamp hợp lệ Luhn",
         "Mã đơn hàng 20261228000123 cần tính chiết khấu",
         "Đơn 10.000.000.000 đ áp dụng mức chiết khấu 15%",
+        "Chuỗi 10.2.3.4.5 không phải IPv4",
         "Cấu hình max_token=4096 cho yêu cầu hiện tại",
     ]:
         res = classify_and_redact(text)
         assert res.status == "SAFE", f"False positive on: {text!r} -> {res}"
         assert res.sanitized_text == text
+
+
+def test_internal_ip_at_end_of_sentence_is_redacted():
+    res = classify_and_redact("Kết nối tới host 10.1.2.3.")
+    assert res.status == "REDACTED"
+    assert res.sanitized_text == "Kết nối tới host [INTERNAL_IP_REDACTED]."

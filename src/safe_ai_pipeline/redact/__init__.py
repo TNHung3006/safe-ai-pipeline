@@ -71,7 +71,7 @@ _BLOCKED_PATTERNS: list[tuple[str, re.Pattern[str], str]] = [
     ),
 ]
 
-_CONTIGUOUS_CARD_RE = re.compile(r"\b\d{13,19}\b")
+_CONTIGUOUS_CARD_RE = re.compile(r"\b[2-6]\d{12,18}\b")
 
 # Các mẫu dữ liệu nhạy cảm mức che được -> REDACTED, thay bằng placeholder trước khi gửi LLM
 # Mỗi mục: (kind, pattern, has_prefix_group, placeholder_label, ignore_numeric_only)
@@ -128,9 +128,9 @@ _REDACT_PATTERNS: list[tuple[str, re.Pattern[str], bool, str, bool]] = [
     (
         "internal_ip",
         re.compile(
-            rf"(?<![\d.])(?:10\.{_OCTET}\.{_OCTET}\.{_OCTET}"
+            rf"(?<!\d)(?<!\d\.)(?:10\.{_OCTET}\.{_OCTET}\.{_OCTET}"
             rf"|192\.168\.{_OCTET}\.{_OCTET}"
-            rf"|172\.(?:1[6-9]|2\d|3[0-1])\.{_OCTET}\.{_OCTET})(?![\d.])"
+            rf"|172\.(?:1[6-9]|2\d|3[0-1])\.{_OCTET}\.{_OCTET})(?!\.?\d)"
         ),
         False,
         "[INTERNAL_IP_REDACTED]",
