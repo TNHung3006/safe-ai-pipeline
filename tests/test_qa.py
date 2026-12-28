@@ -1,0 +1,81 @@
+"""Bước 7: QA/QC gate với test oracle chiết khấu."""
+
+import pytest
+
+from safe_ai_pipeline.qa import check_code_safety, evaluate
+from safe_ai_pipeline.qa.oracle import CASES, reference_discount
+
+GOOD = '''HOLIDAYS = {(1, 1), (30, 4), (1, 5), (2, 9)}
+
+def calculate_discount(order_value, order_date):
+    if order_value < 0:
+        raise ValueError("negative")
+    day, month, _ = (int(p) for p in order_date.split("/"))
+    rate = 15 if order_value >= 10_000_000 else 10 if order_value >= 5_000_000 else 5 if order_value >= 1_000_000 else 0
+    if order_value >= 1_000_000 and (day, month) in HOLIDAYS:
+        rate += 5
+    return order_value * min(rate, 18) // 100
+'''
+
+
+@pytest.mark.parametrize("value,date,want", [
+    (999_999, "15/03/2027", 0), (1_000_000, "15/03/2027", 50_000), (5_000_000, "15/03/2027", 500_000),
+    (10_000_000, "15/03/2027", 1_500_000), (1_000_000, "01/01/2027", 100_000), (999_999, "30/04/2027", 0),
+    (10_000_000, "02/09/2027", 1_800_000), (1_234_567, "15/03/2027", 61_728), (4_999_999, "15/03/2027", 249_999),
+])
+def test_oracle_matches_hand_computed_acceptance_cases(value, date, want):
+    assert reference_discount(value, date) == want
+
+
+def test_oracle_negative_raises():
+    with pytest.raises(ValueError):
+        reference_discount(-1, "15/03/2027")
+
+
+def test_cases_cover_required_business_cases():
+    names = {c[0] for c in CASES}
+    assert {"below_1m", "exact_1m", "exact_5m", "exact_10m", "holiday_1m", "holiday_cap_18", "negative"} <= names
+
+
+def test_correct_code_is_accepted():
+    r = evaluate("generate", {"task": "generate", "code": GOOD})
+    assert (r.decision, r.passed, r.total, r.error_class) == ("ACCEPT", len(CASES), len(CASES), "NONE")
+
+
+def test_missing_cap_is_fix_with_logic_error():
+    r = evaluate("debug", {"task": "debug", "code": GOOD.replace("min(rate, 18)", "rate")})
+    assert (r.decision, r.error_class, r.syntax_ok, r.logic_ok) == ("FIX", "LOGIC", True, False)
+    assert r.failures == ["holiday_cap_18: expected 1800000, got 2000000"]
+
+
+def test_mostly_wrong_code_is_rejected():
+    r = evaluate("generate", {"task": "generate", "code": "def calculate_discount(v, d):\n    return 1\n"})
+    assert (r.decision, r.error_class) == ("REJECT", "LOGIC")
+
+
+def test_float_result_is_not_accepted():
+    r = evaluate("generate", {"task": "generate", "code": GOOD.replace("// 100", "/ 100")})
+    assert r.decision != "ACCEPT"
+
+
+@pytest.mark.parametrize("code,reason", [
+    ("import os\ndef calculate_discount(v, d):\n    return 0\n", "import not allowed: os"),
+    ("import subprocess\n", "import not allowed: subprocess"),
+    ("def calculate_discount(v, d):\n    return open('x')\n", "call not allowed: open"),
+    ("def calculate_discount(v, d):\n    return ().__class__\n", "dunder attribute not allowed: __class__"),
+    ("def calculate_discount(v, d:\n", "syntax error in code: line 1"),
+])
+def test_unsafe_or_broken_code_is_not_run(code, reason):
+    assert check_code_safety(code) == reason
+    r = evaluate("generate", {"task": "generate", "code": code})
+    assert (r.decision, r.error_class) == ("REJECT", "SYNTAX")
+
+
+def test_infinite_loop_and_missing_function_are_rejected():
+    assert evaluate("generate", {"task": "generate", "code": "def calculate_discount(v, d):\n    while True:\n        pass\n"}).failures[0].startswith("timeout")
+    assert evaluate("generate", {"task": "generate", "code": "x = 1\n"}).failures == ["calculate_discount is not defined"]
+
+
+def test_invalid_output_and_task_mismatch_are_rejected():
+    assert evaluate("generate", None).decision == "REJECT"
+    assert evaluate("review", {"task": "generate", "code": GOOD}).decision == "REJECT"

@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "coding_output.schema.json",
+  "title": "Coding assistant output",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["task", "summary", "language", "code", "issues", "confidence"],
+  "properties": {
+    "task": {"enum": ["generate", "debug", "review"]},
+    "summary": {"type": "string", "minLength": 1, "maxLength": 300},
+    "language": {"enum": ["python"]},
+    "code": {"type": "string", "minLength": 1, "maxLength": 6000},
+    "issues": {
+      "type": "array",
+      "maxItems": 10,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["severity", "description"],
+        "properties": {
+          "severity": {"enum": ["LOW", "MEDIUM", "HIGH"]},
+          "description": {"type": "string", "minLength": 1, "maxLength": 200}
+        }
+      }
+    },
+    "confidence": {"enum": ["LOW", "MEDIUM", "HIGH"]}
+  }
+}

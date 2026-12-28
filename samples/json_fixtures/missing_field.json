@@ -1,0 +1,7 @@
+{
+  "task": "generate",
+  "summary": "Mock generate output for calculate_discount.",
+  "language": "python",
+  "issues": [],
+  "confidence": "HIGH"
+}

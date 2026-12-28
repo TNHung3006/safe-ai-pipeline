@@ -1,5 +1,93 @@
 """Entry point CLI cho Safe AI Coding Assistant Pipeline."""
 
+import argparse
+import sys
 
-def main() -> None:
-    print("Safe AI Coding Assistant Pipeline - ready (run via `uv run safe-ai-pipeline`).")
+
+def _models(value: str) -> list[str]:
+    return [m.strip() for m in value.split(",") if m.strip()]
+
+
+def _print_result(res: dict) -> None:
+    red = (res.get("redaction") or {}).get("status", "-")
+    if res["stopped_at"]:
+        print(f"{res['scenario'] or res['task']}\t{red}\tstopped_at={res['stopped_at']}\tmodel_calls=0")
+        return
+    for run in res["runs"]:
+        v, q = run["validation"], run["qa"]
+        print(f"{res['scenario'] or res['task']}\t{red}\t{run['model']}\tjson={'ok' if v['ok'] else 'fail'}"
+              f"\tattempts={v['attempts']}\tqa={q['passed']}/{q['total']}\t{q['decision']}")
+
+
+def main(argv: list[str] | None = None) -> int:
+    from safe_ai_pipeline import pipeline, reports
+    from safe_ai_pipeline.paths import REPORTS_DIR
+    from safe_ai_pipeline.prompt import list_templates
+    from safe_ai_pipeline.validator import validate_output
+
+    parser = argparse.ArgumentParser(prog="safe-ai-pipeline", description="Safe AI Coding Assistant Pipeline")
+    sub = parser.add_subparsers(dest="cmd", required=True)
+    models_help = "danh sách model, cách nhau bởi dấu phẩy, ví dụ cli_a:model-a,cli_b:model-b"
+
+    p_demo = sub.add_parser("demo", help="chạy các tình huống safe / redacted / blocked và sinh reports/")
+    p_run = sub.add_parser("run", help="chạy một yêu cầu")
+    p_run.add_argument("--task", required=True, choices=["generate", "debug", "review"])
+    p_run.add_argument("--input", required=True, help="tệp văn bản chứa yêu cầu")
+    p_run.add_argument("--version", help="version template, mặc định bản mới nhất")
+    p_cmp = sub.add_parser("compare-prompts", help="so sánh các version template (before/after)")
+    for p in (p_demo, p_run, p_cmp):
+        p.add_argument("--models", type=_models, default=pipeline.DEFAULT_MODELS, help=models_help)
+        p.add_argument("--reports-dir", default=str(REPORTS_DIR))
+    for p in (p_demo, p_run):
+        p.add_argument("--max-retries", type=int, default=1)
+    p_val = sub.add_parser("validate", help="kiểm một tệp đầu ra theo JSON Schema")
+    p_val.add_argument("file")
+    sub.add_parser("templates", help="liệt kê Prompt Library")
+    p_api = sub.add_parser("api-models", help="liệt kê model của một provider trong llm_config.toml")
+    p_api.add_argument("provider")
+
+    args = parser.parse_args(argv)
+    command = "safe-ai-pipeline " + " ".join(argv if argv is not None else sys.argv[1:])
+
+    if args.cmd == "templates":
+        for e in list_templates():
+            print(f"{e['template_id']}\tv{e['version']}\t{e['stage']}\t{e['file']}")
+        return 0
+    if args.cmd == "api-models":
+        from safe_ai_pipeline.runner import api
+
+        providers = api.load_providers()
+        if args.provider not in providers:
+            parser.error(f"provider {args.provider!r} not in {api.config_path().name}")
+        for model_id in api.list_models(providers[args.provider]):
+            print(f"{args.provider}:{model_id}")
+        return 0
+    if args.cmd == "validate":
+        vr = validate_output(pipeline.resolve(args.file).read_text(encoding="utf-8"))
+        print("ok" if vr.ok else "\n".join(vr.errors))
+        return 0 if vr.ok else 1
+    if len(set(args.models)) < 2:
+        parser.error("--models needs at least 2 different models")
+    if args.cmd == "run":
+        text = pipeline.resolve(args.input).read_text(encoding="utf-8")
+        res = pipeline.run_request(args.task, text, args.models, version=args.version,
+                                   reports_dir=args.reports_dir, max_retries=args.max_retries)
+        _print_result(res)
+        return 0
+    if args.cmd == "demo":
+        results = pipeline.run_demo(args.models, args.reports_dir, args.max_retries)
+        for res in results:
+            _print_result(res)
+        written = reports.write_demo_reports(results, args.models, args.reports_dir, command)
+    else:
+        results = pipeline.run_prompt_comparison(args.models, args.reports_dir)
+        for res in results:
+            _print_result(res)
+        written = reports.write_prompt_reports(results, args.reports_dir, command)
+    for path in written:
+        print(f"report\t{path}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

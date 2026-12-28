@@ -1,0 +1,8 @@
+{
+  "task": "generate",
+  "summary": "Mock summary quá dài. Mock summary quá dài. Mock summary quá dài. Mock summary quá dài. Mock summary quá dài. Mock summary quá dài. Mock summary quá dài. Mock summary quá dài. Mock summary quá dài. Mock summary quá dài. Mock summary quá dài. Mock summary quá dài. Mock summary quá dài. Mock summary quá dài. Mock summary quá dài. Mock summary quá dài. Mock summary quá dài. Mock summary quá dài. Mock summary quá dài. Mock summary quá dài. ",
+  "language": "python",
+  "code": "HOLIDAYS = {(1, 1), (30, 4), (1, 5), (2, 9)}\n\n\ndef calculate_discount(order_value: int, order_date: str) -> int:\n    if order_value < 0:\n        raise ValueError(\"order_value must not be negative\")\n    day, month, _year = (int(part) for part in order_date.split(\"/\"))\n    if order_value >= 10_000_000:\n        rate = 15\n    elif order_value >= 5_000_000:\n        rate = 10\n    elif order_value >= 1_000_000:\n        rate = 5\n    else:\n        rate = 0\n    if order_value >= 1_000_000 and (day, month) in HOLIDAYS:\n        rate += 5\n    rate = min(rate, 18)\n    return order_value * rate // 100\n",
+  "issues": [],
+  "confidence": "HIGH"
+}

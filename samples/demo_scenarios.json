@@ -1,0 +1,6 @@
+[
+  {"id": "safe_generate", "kind": "safe", "task": "generate", "input": "samples/safe_discount.txt"},
+  {"id": "redacted_debug", "kind": "redacted", "task": "debug", "input": "samples/requests/debug_discount_redacted.txt"},
+  {"id": "blocked_debug", "kind": "blocked", "task": "debug", "input": "samples/blocked_secret.txt"},
+  {"id": "safe_review", "kind": "safe", "task": "review", "input": "samples/requests/review_discount.txt"}
+]
