@@ -1,6 +1,6 @@
 # Báo cáo JSON Schema
 
-Sinh tự động bởi `safe-ai-pipeline demo --models cli_a:model-a,cli_b:model-b,groq:openai/gpt-oss-120b,groq:qwen/qwen3.8-27b` lúc 2026-12-28T04:09:52+00:00.
+Sinh tự động bởi `safe-ai-pipeline demo` lúc 2026-12-28T04:41:29+00:00.
 
 Tệp mẫu lỗi: phát hiện đúng 6/6.
 
@@ -15,15 +15,12 @@ Tệp mẫu lỗi: phát hiện đúng 6/6.
 
 | Tình huống | Model | Số lần gọi | Lỗi lần đầu | Kết quả cuối |
 |---|---|---|---|---|
-| safe_generate | cli_a:model-a | 1 | - | hợp lệ |
-| safe_generate | cli_b:model-b | 1 | - | hợp lệ |
 | safe_generate | groq:openai/gpt-oss-120b | 1 | - | hợp lệ |
+| safe_generate | groq:openai/gpt-oss-20b | 1 | - | hợp lệ |
 | safe_generate | groq:qwen/qwen3.8-27b | 1 | - | hợp lệ |
-| redacted_debug | cli_a:model-a | 1 | - | hợp lệ |
-| redacted_debug | cli_b:model-b | 1 | - | hợp lệ |
 | redacted_debug | groq:openai/gpt-oss-120b | 1 | - | hợp lệ |
+| redacted_debug | groq:openai/gpt-oss-20b | 1 | - | hợp lệ |
 | redacted_debug | groq:qwen/qwen3.8-27b | 1 | - | hợp lệ |
-| safe_review | cli_a:model-a | 1 | - | hợp lệ |
-| safe_review | cli_b:model-b | 1 | - | hợp lệ |
 | safe_review | groq:openai/gpt-oss-120b | 1 | - | hợp lệ |
+| safe_review | groq:openai/gpt-oss-20b | 1 | - | hợp lệ |
 | safe_review | groq:qwen/qwen3.8-27b | 1 | - | hợp lệ |

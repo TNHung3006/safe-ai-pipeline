@@ -180,7 +180,22 @@ Developer Request (CLI: generate / debug / review)
 
 ## 7. Kết quả chạy LLM API
 
-<!-- KET_QUA -->
+Số liệu lấy từ `reports/`, sinh bởi `safe-ai-pipeline demo` và `safe-ai-pipeline compare` với 3 model LLM API: `groq:openai/gpt-oss-120b`, `groq:openai/gpt-oss-20b`, `groq:qwen/qwen3.8-27b`.
+
+| Model | JSON đúng lần đầu | ACCEPT / FIX / REJECT | Ca QA đúng | Tổng thời gian (s) |
+| :--- | :---: | :---: | :---: | ---: |
+| groq:openai/gpt-oss-120b | 3/3 | 1 / 2 / 0 | 34/36 | 8.2 |
+| groq:openai/gpt-oss-20b | 3/3 | 2 / 1 / 0 | 33/36 | 15.0 |
+| groq:qwen/qwen3.8-27b | 3/3 | 3 / 0 / 0 | 36/36 | 47.8 |
+
+- Tình huống `blocked_debug` dừng ở bước redact, 0 lần gọi model.
+- `groq:openai/gpt-oss-120b`: 2 lần `FIX`, lý do: zero: expected 0, got ValueError.
+- `groq:openai/gpt-oss-20b`: 1 lần `FIX`, lý do: holiday_1m: expected 100000, got 50000; holiday_5m: expected 750000, got 500000; holiday_cap_18: expected 1800000, got 1500000.
+- Số lần chạy phải gọi lại do đầu ra sai: 0.
+- Prompt v0.1 (`compare`, không retry): 0/9 lần chạy ra JSON đúng schema; ACCEPT 0, FIX 0, REJECT 9; lỗi: syntax x9.
+- Prompt v1.0 (`compare`, không retry): 8/9 lần chạy ra JSON đúng schema; ACCEPT 5, FIX 3, REJECT 1; lỗi: model_error x1 (`groq:qwen/qwen3.8-27b` ở `safe_review`: API trả HTTP 429 vì vượt giới hạn token đầu ra mỗi phút của gói miễn phí, ghi trong `reports/audit_log.jsonl`).
+- Bộ test (`reports/test_report.md`): 78 passed, 0 failed, 0 error, 0 skipped.
+- Thời gian của model gồm cả thời gian chờ khi API trả 429 (giới hạn token mỗi phút của gói miễn phí), nên không phản ánh tốc độ sinh thuần.
 
 ---
 

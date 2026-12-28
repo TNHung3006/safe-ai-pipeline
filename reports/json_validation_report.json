@@ -1,6 +1,6 @@
 {
-  "generated_at_utc": "2026-12-28T04:09:52+00:00",
-  "command": "safe-ai-pipeline demo --models cli_a:model-a,cli_b:model-b,groq:openai/gpt-oss-120b,groq:qwen/qwen3.8-27b",
+  "generated_at_utc": "2026-12-28T04:41:29+00:00",
+  "command": "safe-ai-pipeline demo",
   "fixtures_detected": "6/6",
   "fixtures": [
     {
@@ -79,25 +79,16 @@
   "model_runs": [
     {
       "scenario": "safe_generate",
-      "model": "cli_a:model-a",
-      "ok": true,
-      "errors": [],
-      "error_types": [],
-      "attempts": 1,
-      "first_error_types": []
-    },
-    {
-      "scenario": "safe_generate",
-      "model": "cli_b:model-b",
-      "ok": true,
-      "errors": [],
-      "error_types": [],
-      "attempts": 1,
-      "first_error_types": []
-    },
-    {
-      "scenario": "safe_generate",
       "model": "groq:openai/gpt-oss-120b",
+      "ok": true,
+      "errors": [],
+      "error_types": [],
+      "attempts": 1,
+      "first_error_types": []
+    },
+    {
+      "scenario": "safe_generate",
+      "model": "groq:openai/gpt-oss-20b",
       "ok": true,
       "errors": [],
       "error_types": [],
@@ -115,25 +106,16 @@
     },
     {
       "scenario": "redacted_debug",
-      "model": "cli_a:model-a",
-      "ok": true,
-      "errors": [],
-      "error_types": [],
-      "attempts": 1,
-      "first_error_types": []
-    },
-    {
-      "scenario": "redacted_debug",
-      "model": "cli_b:model-b",
-      "ok": true,
-      "errors": [],
-      "error_types": [],
-      "attempts": 1,
-      "first_error_types": []
-    },
-    {
-      "scenario": "redacted_debug",
       "model": "groq:openai/gpt-oss-120b",
+      "ok": true,
+      "errors": [],
+      "error_types": [],
+      "attempts": 1,
+      "first_error_types": []
+    },
+    {
+      "scenario": "redacted_debug",
+      "model": "groq:openai/gpt-oss-20b",
       "ok": true,
       "errors": [],
       "error_types": [],
@@ -151,25 +133,16 @@
     },
     {
       "scenario": "safe_review",
-      "model": "cli_a:model-a",
-      "ok": true,
-      "errors": [],
-      "error_types": [],
-      "attempts": 1,
-      "first_error_types": []
-    },
-    {
-      "scenario": "safe_review",
-      "model": "cli_b:model-b",
-      "ok": true,
-      "errors": [],
-      "error_types": [],
-      "attempts": 1,
-      "first_error_types": []
-    },
-    {
-      "scenario": "safe_review",
       "model": "groq:openai/gpt-oss-120b",
+      "ok": true,
+      "errors": [],
+      "error_types": [],
+      "attempts": 1,
+      "first_error_types": []
+    },
+    {
+      "scenario": "safe_review",
+      "model": "groq:openai/gpt-oss-20b",
       "ok": true,
       "errors": [],
       "error_types": [],
