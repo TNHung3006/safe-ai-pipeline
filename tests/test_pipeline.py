@@ -112,6 +112,18 @@ def test_cli_run_rejects_unknown_target():
         main(["run", "S4-99", "--mock"])
 
 
+def test_cli_reports_missing_file_and_negative_values_without_traceback(capsys, tmp_path):
+    import pytest
+
+    for argv in (["run", "debug", str(tmp_path / "none.txt"), "--mock"], ["check", str(tmp_path / "none.json")],
+                 ["run", "S4-01", "--mock", "--pace", "-1"], ["demo", "--mock", "--max-retries", "-2"]):
+        with pytest.raises(SystemExit) as exc:
+            main(argv)
+        assert exc.value.code == 2
+    err = capsys.readouterr().err
+    assert "không đọc được tệp" in err and "không được âm" in err and "Traceback" not in err
+
+
 def test_mock_runs_default_to_reports_mock(monkeypatch, tmp_path):
     import safe_ai_pipeline.paths as paths
 
