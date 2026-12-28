@@ -60,17 +60,16 @@ def default_models(path: Path | None = None) -> list[str]:
 def check_models(models: list[str]) -> list[str]:
     """Kiểm trước khi chạy: provider có trong cấu hình và key đã đặt. Trả về danh sách lỗi."""
     providers, problems = load_providers(), []
-    for model in models:
-        provider = model.partition(":")[0]
+    for provider in dict.fromkeys(m.partition(":")[0] for m in models):  # mỗi provider báo một lần
         if provider == "mock":
             continue
         if provider not in providers:
-            problems.append(f"{model}: provider '{provider}' chưa khai báo trong {config_path().name}")
+            problems.append(f"provider '{provider}' chưa khai báo trong {config_path().name}")
             continue
         try:
             resolve_key(providers[provider].get("api_key", ""))
         except RuntimeError as e:
-            problems.append(f"{model}: {e}")
+            problems.append(f"provider '{provider}': {e}")
     return problems
 
 
