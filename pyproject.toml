@@ -1,11 +1,15 @@
 [project]
 name = "safe-ai-pipeline"
 version = "0.1.0"
-description = "Add your description here"
+description = "CLI pipeline cho trợ lý lập trình AI: kiểm input, che dữ liệu nhạy cảm, prompt có version, so sánh model qua LLM API, kiểm JSON Schema, QA/QC và audit"
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
     "jsonschema>=4.26.0",
+]
+
+[dependency-groups]
+dev = [
     "pytest>=9.2.0",
 ]
 
