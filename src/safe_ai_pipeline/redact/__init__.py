@@ -50,41 +50,55 @@ _BLOCKED_PATTERNS: list[tuple[str, re.Pattern[str], str]] = [
     ),
     (
         "credit_card",
-        re.compile(r"\b(?:\d{4}[-\s]){3}\d{4}\b"),
-        "Detected 16-digit payment card number",
+        re.compile(r"\b(?:\d{4}[-\s]){3}\d{4}\b|\b\d{13,19}\b"),
+        "Detected payment card number (13–19 digits)",
     ),
 ]
 
 # Các mẫu dữ liệu nhạy cảm mức che được -> REDACTED, thay bằng placeholder trước khi gửi LLM
-# Mỗi mục: (kind, pattern, replacement_template, placeholder_label)
-_REDACT_PATTERNS: list[tuple[str, re.Pattern[str], str, str]] = [
+# Mỗi mục: (kind, pattern, has_prefix_group, placeholder_label)
+_REDACT_PATTERNS: list[tuple[str, re.Pattern[str], bool, str]] = [
     (
         "email",
         re.compile(r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b"),
-        "[EMAIL_REDACTED]",
+        False,
         "[EMAIL_REDACTED]",
     ),
     (
         "phone",
-        re.compile(r"(?<!\d)(?:\+84|0)(?:[\s.-]?\d){9}(?!\d)"),
-        "[PHONE_REDACTED]",
+        # Khớp SĐT Việt Nam (03x-09x hoặc +84[3-9]x), tránh bắt nhầm số thập phân như 0.123456789
+        re.compile(r"(?<!\d)(?:\+84[\s-]?|0)[3-9]\d(?:[\s.-]?\d){7,8}(?!\d)"),
+        False,
         "[PHONE_REDACTED]",
     ),
     (
         "api_key",
         re.compile(
-            r"(?P<prefix>\bBearer\s+|\bapi_key\s*[:=]\s*['\"]?)?"
-            r"(?:sk-[A-Za-z0-9_-]{8,}|ghp_[A-Za-z0-9]{10,}|FAKE_API_KEY_[A-Za-z0-9_-]+"
-            r"|(?<=Bearer\s)[A-Za-z0-9._-]{12,})",
+            r"(?P<prefix>\b[A-Z0-9_]*(?:api_key|token)[\"']?\s*[:=]\s*[\"']?)(?!\[[A-Z_]+_REDACTED\])[^\"'\s,;}\)]+",
             re.IGNORECASE,
         ),
-        r"\g<prefix>[API_KEY_REDACTED]",
+        True,
+        "[API_KEY_REDACTED]",
+    ),
+    (
+        "api_key",
+        re.compile(r"(?P<prefix>\bBearer\s+)(?!\[[A-Z_]+_REDACTED\])[A-Za-z0-9._-]{12,}", re.IGNORECASE),
+        True,
+        "[API_KEY_REDACTED]",
+    ),
+    (
+        "api_key",
+        re.compile(r"\b(?:sk-[A-Za-z0-9_-]{8,}|ghp_[A-Za-z0-9]{10,}|FAKE_API_KEY_[A-Za-z0-9_-]+)\b"),
+        False,
         "[API_KEY_REDACTED]",
     ),
     (
         "password",
-        re.compile(r"(?P<prefix>\bpassword\s*[:=]\s*['\"]?)[^'\"\s,;)]+", re.IGNORECASE),
-        r"\g<prefix>[PASSWORD_REDACTED]",
+        re.compile(
+            r"(?P<prefix>\b[A-Z0-9_]*(?:password|passwd|secret)[\"']?\s*[:=]\s*[\"']?)(?!\[[A-Z_]+_REDACTED\])[^\"'\s,;}\)]+",
+            re.IGNORECASE,
+        ),
+        True,
         "[PASSWORD_REDACTED]",
     ),
     (
@@ -94,7 +108,7 @@ _REDACT_PATTERNS: list[tuple[str, re.Pattern[str], str, str]] = [
             r"|192\.168\.\d{1,3}\.\d{1,3}"
             r"|172\.(?:1[6-9]|2\d|3[0-1])\.\d{1,3}\.\d{1,3})\b"
         ),
-        "[INTERNAL_IP_REDACTED]",
+        False,
         "[INTERNAL_IP_REDACTED]",
     ),
 ]
@@ -129,24 +143,23 @@ def classify_and_redact(text: str) -> RedactionResult:
             blocked_reasons=blocked_reasons,
         )
 
-    # 2. Thực hiện che (redact) các mẫu PII / token giả
+    # 2. Thực hiện che (redact) các mẫu PII / token giả, gộp count theo kind
     sanitized = text
-    for kind, pattern, repl, placeholder in _REDACT_PATTERNS:
-        if r"\g<prefix>" in repl:
+    finding_counts: dict[tuple[str, str], int] = {}
+    for kind, pattern, has_prefix, placeholder in _REDACT_PATTERNS:
+        if has_prefix:
             sanitized, count = pattern.subn(
                 lambda m, ph=placeholder: (m.group("prefix") or "") + ph,
                 sanitized,
             )
         else:
-            sanitized, count = pattern.subn(repl, sanitized)
+            sanitized, count = pattern.subn(placeholder, sanitized)
         if count > 0:
-            findings.append(
-                {
-                    "kind": kind,
-                    "placeholder": placeholder,
-                    "count": count,
-                }
-            )
+            key = (kind, placeholder)
+            finding_counts[key] = finding_counts.get(key, 0) + count
+
+    for (kind, placeholder), count in finding_counts.items():
+        findings.append({"kind": kind, "placeholder": placeholder, "count": count})
 
     status: RedactionStatus = "REDACTED" if findings else "SAFE"
     return RedactionResult(

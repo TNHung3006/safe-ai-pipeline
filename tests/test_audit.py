@@ -58,3 +58,20 @@ def test_generate_redaction_report_covers_all_10_samples(tmp_path):
     blocked_items = [r for r in report["results"] if r["expected_status"] == "BLOCKED"]
     assert len(blocked_items) == 3
     assert all(r["pipeline_stopped"] is True for r in blocked_items)
+
+
+def test_record_audit_redacts_secrets_in_values_and_handles_non_string_keys(tmp_path):
+    log_path = Path(
+        record_audit(
+            {
+                1: "non-string-key-value",
+                "qa": {"failures": ["leak sk-abcdefgh12345678"]},
+            },
+            reports_dir=str(tmp_path),
+        )
+    )
+    content = log_path.read_text(encoding="utf-8")
+    assert "sk-abcdefgh12345678" not in content
+    assert "[API_KEY_REDACTED]" in content
+    rec = json.loads(content.strip())
+    assert rec["1"] == "non-string-key-value"

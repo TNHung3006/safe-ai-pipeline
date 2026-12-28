@@ -23,17 +23,25 @@ _FORBIDDEN_KEYS = frozenset(
 )
 
 
-def _strip_sensitive_fields(obj: Any) -> Any:
-    """Loại bỏ đệ quy các trường chứa text gốc hoặc raw_text của model trước khi ghi log."""
-    if isinstance(obj, dict):
-        return {
-            k: _strip_sensitive_fields(v)
-            for k, v in obj.items()
-            if k.lower() not in _FORBIDDEN_KEYS
-        }
-    if isinstance(obj, list):
-        return [_strip_sensitive_fields(item) for item in obj]
-    return obj
+def _sanitize_value(value: Any) -> Any:
+    """Lọc khóa cấm (hỗ trợ cả khóa không phải chuỗi) và redact mọi chuỗi rò secret."""
+    if isinstance(value, dict):
+        cleaned: dict[str, Any] = {}
+        for k, v in value.items():
+            key_str = str(k)
+            if key_str.lower() in _FORBIDDEN_KEYS:
+                continue
+            cleaned[key_str] = _sanitize_value(v)
+        return cleaned
+    if isinstance(value, list):
+        return [_sanitize_value(item) for item in value]
+    if isinstance(value, str):
+        res = classify_and_redact(value)
+        if res.status == "BLOCKED":
+            return "[BLOCKED_CONTENT_REDACTED]"
+        if res.status == "REDACTED":
+            return res.sanitized_text
+    return value
 
 
 def _update_summary(log_path: Path, summary_path: Path) -> None:
@@ -74,7 +82,7 @@ def record_audit(event: dict, reports_dir: str = "reports") -> str:
     out_dir = Path(reports_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
 
-    clean_event = _strip_sensitive_fields(dict(event))
+    clean_event = _sanitize_value(dict(event))
     clean_event.setdefault("timestamp_utc", datetime.now(timezone.utc).isoformat())
 
     log_path = out_dir / "audit_log.jsonl"

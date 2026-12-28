@@ -49,3 +49,31 @@ def test_blocked_stops_pipeline_without_leaking_text():
     assert res.status == "BLOCKED"
     assert res.sanitized_text == ""
     assert any("database connection" in r.lower() for r in res.blocked_reasons)
+
+
+def test_review_edge_cases_secrets_and_cards():
+    r1 = classify_and_redact('{"password": "hunter2xyz"}')
+    assert r1.status == "REDACTED"
+    assert "hunter2xyz" not in r1.sanitized_text
+
+    r2 = classify_and_redact("DB_PASSWORD=hunter2xyz")
+    assert r2.status == "REDACTED"
+    assert "hunter2xyz" not in r2.sanitized_text
+
+    r3 = classify_and_redact("API_KEY=abcd1234efgh5678ijkl")
+    assert r3.status == "REDACTED"
+    assert "abcd1234efgh5678ijkl" not in r3.sanitized_text
+
+    r4 = classify_and_redact("api_key = 'abcd1234efgh5678ijkl'")
+    assert r4.status == "REDACTED"
+    assert "abcd1234efgh5678ijkl" not in r4.sanitized_text
+
+    r5 = classify_and_redact("Card 4111111111111111 should be blocked")
+    assert r5.status == "BLOCKED"
+    assert r5.sanitized_text == ""
+
+
+def test_decimal_number_not_false_positive_phone():
+    res = classify_and_redact("ty le 0.123456789 khong phai so dien thoai")
+    assert res.status == "SAFE"
+    assert res.sanitized_text == "ty le 0.123456789 khong phai so dien thoai"
