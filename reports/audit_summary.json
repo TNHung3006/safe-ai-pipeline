@@ -1,19 +1,19 @@
 {
-  "updated_at_utc": "2026-12-28T05:51:34.210428+00:00",
-  "total_runs": 28,
+  "updated_at_utc": "2026-12-28T07:12:31.688956+00:00",
+  "total_runs": 66,
   "by_task": {
-    "generate": 9,
-    "debug": 10,
-    "review": 9
+    "generate": 18,
+    "review": 19,
+    "debug": 29
   },
   "by_redaction_status": {
-    "SAFE": 18,
-    "REDACTED": 9,
-    "BLOCKED": 1
+    "SAFE": 27,
+    "REDACTED": 36,
+    "BLOCKED": 3
   },
   "by_qa_decision": {
-    "ACCEPT": 14,
-    "FIX": 4,
-    "REJECT": 9
+    "FIX": 11,
+    "ACCEPT": 29,
+    "REJECT": 23
   }
 }

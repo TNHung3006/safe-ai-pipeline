@@ -210,16 +210,20 @@ Số liệu lấy từ `reports/`, sinh bởi `safe-ai-pipeline demo` và `safe-
 
 | Model | JSON đúng lần đầu | ACCEPT / FIX / REJECT | Ca QA đúng | Tổng thời gian (s) |
 | :--- | :---: | :---: | :---: | ---: |
-| openai/gpt-oss-120b | 3/3 | 2 / 1 / 0 | 35/36 | 7.1 |
-| openai/gpt-oss-20b | 3/3 | 3 / 0 / 0 | 36/36 | 8.5 |
-| qwen/qwen3.8-27b | 3/3 | 3 / 0 / 0 | 36/36 | 38.0 |
+| openai/gpt-oss-120b | 7/7 | 2 / 5 / 0 | 79/84 | 15.2 |
+| openai/gpt-oss-20b | 5/7 | 6 / 1 / 0 | 82/84 | 124.1 |
+| qwen/qwen3.8-27b | 7/7 | 7 / 0 / 0 | 84/84 | 22.0 |
 
-- Tình huống `blocked_debug` dừng ở bước redact, 0 lần gọi model.
-- `openai/gpt-oss-120b`: 1 lần `FIX`, lý do: zero: expected 0, got ValueError.
-- Số lần chạy phải gọi lại do đầu ra sai: 0.
-- Prompt v0.1 (`compare`, không retry): 0/9 lần chạy ra JSON đúng schema; ACCEPT 0, FIX 0, REJECT 9; lỗi: syntax x9.
-- Prompt v1.0 (`compare`, không retry): 9/9 lần chạy ra JSON đúng schema; ACCEPT 6, FIX 3, REJECT 0.
-- Bộ test (`reports/test_report.md`): 84 passed, 0 failed, 0 error, 0 skipped.
+- Mẫu `S4-08` dừng ở bước redact, 0 lần gọi model.
+- Mẫu `S4-09` dừng ở bước redact, 0 lần gọi model.
+- Mẫu `S4-10` dừng ở bước redact, 0 lần gọi model.
+- `openai/gpt-oss-120b`: 5 lần `FIX`, lý do: zero: expected 0, got ValueError.
+- `openai/gpt-oss-20b`: 1 lần `FIX`, lý do: holiday_5m: expected 750000, got 500000; holiday_cap_18: expected 1800000, got 1500000.
+- Số lần chạy phải gọi lại do đầu ra sai: 2: `openai/gpt-oss-20b` ở `S4-04` (lỗi lần đầu: model_error), `openai/gpt-oss-20b` ở `S4-06` (lỗi lần đầu: model_error).
+- Prompt v0.1 (`compare`, không retry): 0/21 lần chạy ra JSON đúng schema; ACCEPT 0, FIX 0, REJECT 21; lỗi: syntax x17, model_error x4.
+- Prompt v1.0 (`compare`, không retry): 19/21 lần chạy ra JSON đúng schema; ACCEPT 14, FIX 5, REJECT 2; lỗi: model_error x2.
+- `model_error` là lỗi phía API, không phải lỗi định dạng của model: hết thời gian chờ x2, hết max_tokens x2, HTTP 429 vượt giới hạn token mỗi phút x2 (chi tiết trong `reports/audit_log.jsonl`).
+- Bộ test (`reports/test_report.md`): 86 passed, 0 failed, 0 error, 0 skipped.
 - Thời gian của model gồm cả thời gian chờ khi API trả 429 (giới hạn token mỗi phút của tài khoản API), nên không phản ánh tốc độ sinh thuần.
 
 ---
