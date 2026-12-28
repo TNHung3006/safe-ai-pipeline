@@ -1,7 +1,9 @@
 """In tiến trình pipeline theo từng bước cho CLI."""
 
 import os
+import shutil
 import sys
+import textwrap
 import time
 
 STEP = {
@@ -50,6 +52,7 @@ class StepPrinter:
         self.pace = pace
         self.color = use_color(self.out)
         self.width = 0
+        self.cols = max(60, shutil.get_terminal_size((120, 36)).columns)
 
     def c(self, text: str, code: str) -> str:
         return f"\033[{code}m{text}\033[0m" if self.color else text
@@ -75,7 +78,11 @@ class StepPrinter:
     def raw_input(self, text: str) -> None:
         self.line(self.c("Yêu cầu gốc:", "1"))
         delay = min(0.01, 2.5 / max(len(text), 1)) if self.pace else 0
+        rows = []
         for row in text.splitlines() or [""]:
+            indent = row[: len(row) - len(row.lstrip())]
+            rows += textwrap.wrap(row, self.cols - 5, subsequent_indent=indent, drop_whitespace=False) or [""]
+        for row in rows:
             self.out.write(self.c("  │ ", "2"))
             if delay:
                 for ch in row:
@@ -108,7 +115,8 @@ class StepPrinter:
             self.step("redact", f"{status}: đã che {found}")
             for row in r["sanitized_text"].splitlines():
                 if "_REDACTED]" in row:
-                    self.sub("→ " + (row if len(row) <= 92 else row[:89] + "..."))
+                    room = self.cols - 9
+                    self.sub("→ " + (row if len(row) <= room else row[: room - 3] + "..."))
         else:
             self.step("redact", f"{status}: {found}")
             for reason in r["blocked_reasons"]:
