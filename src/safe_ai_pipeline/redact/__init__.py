@@ -1,10 +1,26 @@
-"""Bước 2: Classify & Redact — phân loại SAFE/REDACTED/BLOCKED và che dữ liệu nhạy cảm (S3–S4)."""
+"""Bước 2: Classify & Redact - phân loại SAFE/REDACTED/BLOCKED và che dữ liệu nhạy cảm (S3-S4)."""
 
 from dataclasses import asdict, dataclass, field
 import re
 from typing import Literal
 
 RedactionStatus = Literal["SAFE", "REDACTED", "BLOCKED"]
+
+# Octet IPv4 hợp lệ (0-255, không có số 0 đứng đầu như 000 hay 01)
+_OCTET = r"(?:0|[1-9]\d?|1\d\d|2[0-4]\d|25[0-5])"
+
+
+def _luhn_valid(digits: str) -> bool:
+    """Kiểm tra checksum Luhn cho dãy số thẻ viết liền."""
+    total = 0
+    for i, ch in enumerate(reversed(digits)):
+        n = int(ch)
+        if i % 2 == 1:
+            n *= 2
+            if n > 9:
+                n -= 9
+        total += n
+    return total % 10 == 0
 
 
 @dataclass
@@ -18,7 +34,7 @@ class RedactionResult:
         return asdict(self)
 
 
-# Các mẫu dữ liệu BỊ CẤM -> BLOCKED, bắt buộc dừng pipeline ngay (không gọi LLM)
+# Các mẫu dữ liệu BỊ CẤM -> BLOCKED, dừng pipeline ngay (không gọi LLM)
 _BLOCKED_PATTERNS: list[tuple[str, re.Pattern[str], str]] = [
     (
         "private_key",
@@ -50,19 +66,22 @@ _BLOCKED_PATTERNS: list[tuple[str, re.Pattern[str], str]] = [
     ),
     (
         "credit_card",
-        re.compile(r"\b(?:\d{4}[-\s]){3}\d{4}\b|\b\d{13,19}\b"),
-        "Detected payment card number (13–19 digits)",
+        re.compile(r"\b(?:\d{4}[-\s]){3}\d{4}\b"),
+        "Detected 16-digit payment card number",
     ),
 ]
 
+_CONTIGUOUS_CARD_RE = re.compile(r"\b[2-6]\d{12,18}\b")
+
 # Các mẫu dữ liệu nhạy cảm mức che được -> REDACTED, thay bằng placeholder trước khi gửi LLM
-# Mỗi mục: (kind, pattern, has_prefix_group, placeholder_label)
-_REDACT_PATTERNS: list[tuple[str, re.Pattern[str], bool, str]] = [
+# Mỗi mục: (kind, pattern, has_prefix_group, placeholder_label, ignore_numeric_only)
+_REDACT_PATTERNS: list[tuple[str, re.Pattern[str], bool, str, bool]] = [
     (
         "email",
         re.compile(r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b"),
         False,
         "[EMAIL_REDACTED]",
+        False,
     ),
     (
         "phone",
@@ -70,46 +89,52 @@ _REDACT_PATTERNS: list[tuple[str, re.Pattern[str], bool, str]] = [
         re.compile(r"(?<!\d)(?:\+84[\s-]?|0)[3-9]\d(?:[\s.-]?\d){7,8}(?!\d)"),
         False,
         "[PHONE_REDACTED]",
+        False,
     ),
     (
         "api_key",
         re.compile(
-            r"(?P<prefix>\b[A-Z0-9_]*(?:api_key|token)[\"']?\s*[:=]\s*[\"']?)(?!\[[A-Z_]+_REDACTED\])[^\"'\s,;}\)]+",
+            r"(?P<prefix>\b[A-Z0-9_]*(?:api_key|token)[\"']?\s*[:=]\s*[\"']?)(?!\[[A-Z_]+_REDACTED\])(?P<val>[^\"'\s,;}\)]+)",
             re.IGNORECASE,
         ),
         True,
         "[API_KEY_REDACTED]",
+        True,
     ),
     (
         "api_key",
-        re.compile(r"(?P<prefix>\bBearer\s+)(?!\[[A-Z_]+_REDACTED\])[A-Za-z0-9._-]{12,}", re.IGNORECASE),
+        re.compile(r"(?P<prefix>\bBearer\s+)(?!\[[A-Z_]+_REDACTED\])(?P<val>[A-Za-z0-9._-]{12,})", re.IGNORECASE),
         True,
         "[API_KEY_REDACTED]",
+        False,
     ),
     (
         "api_key",
         re.compile(r"\b(?:sk-[A-Za-z0-9_-]{8,}|ghp_[A-Za-z0-9]{10,}|FAKE_API_KEY_[A-Za-z0-9_-]+)\b"),
         False,
         "[API_KEY_REDACTED]",
+        False,
     ),
     (
         "password",
         re.compile(
-            r"(?P<prefix>\b[A-Z0-9_]*(?:password|passwd|secret)[\"']?\s*[:=]\s*[\"']?)(?!\[[A-Z_]+_REDACTED\])[^\"'\s,;}\)]+",
+            r"(?P<prefix>\b[A-Z0-9_]*(?:password|passwd|secret)[\"']?\s*[:=]\s*[\"']?)(?!\[[A-Z_]+_REDACTED\])(?P<val>[^\"'\s,;}\)]+)",
             re.IGNORECASE,
         ),
         True,
         "[PASSWORD_REDACTED]",
+        False,
     ),
     (
         "internal_ip",
         re.compile(
-            r"\b(?:10\.\d{1,3}\.\d{1,3}\.\d{1,3}"
-            r"|192\.168\.\d{1,3}\.\d{1,3}"
-            r"|172\.(?:1[6-9]|2\d|3[0-1])\.\d{1,3}\.\d{1,3})\b"
+            rf"(?<!\d)(?<!\d\.)(?:10\.{_OCTET}\.{_OCTET}\.{_OCTET}"
+            rf"|192\.168\.{_OCTET}\.{_OCTET}"
+            rf"|172\.(?:1[6-9]|2\d|3[0-1])\.{_OCTET}\.{_OCTET})(?!\.?\d)"
         ),
         False,
         "[INTERNAL_IP_REDACTED]",
+        False,
     ),
 ]
 
@@ -135,6 +160,18 @@ def classify_and_redact(text: str) -> RedactionResult:
             )
             blocked_reasons.append(reason)
 
+    # Kiểm tra dãy 13-19 chữ số viết liền bằng thuật toán Luhn (tránh báo nhầm timestamp/mã đơn)
+    luhn_cards = [m for m in _CONTIGUOUS_CARD_RE.findall(text) if _luhn_valid(m)]
+    if luhn_cards:
+        findings.append(
+            {
+                "kind": "credit_card",
+                "placeholder": "[BLOCKED]",
+                "count": len(luhn_cards),
+            }
+        )
+        blocked_reasons.append("Detected payment card number (13-19 digits, Luhn valid)")
+
     if blocked_reasons:
         return RedactionResult(
             status="BLOCKED",
@@ -146,12 +183,20 @@ def classify_and_redact(text: str) -> RedactionResult:
     # 2. Thực hiện che (redact) các mẫu PII / token giả, gộp count theo kind
     sanitized = text
     finding_counts: dict[tuple[str, str], int] = {}
-    for kind, pattern, has_prefix, placeholder in _REDACT_PATTERNS:
+    for kind, pattern, has_prefix, placeholder, ignore_numeric_only in _REDACT_PATTERNS:
         if has_prefix:
-            sanitized, count = pattern.subn(
-                lambda m, ph=placeholder: (m.group("prefix") or "") + ph,
-                sanitized,
-            )
+            replaced_count = 0
+
+            def _repl(m: re.Match[str], ph: str = placeholder, skip_num: bool = ignore_numeric_only) -> str:
+                nonlocal replaced_count
+                val = m.group("val")
+                if skip_num and val.isdigit():
+                    return m.group(0)
+                replaced_count += 1
+                return (m.group("prefix") or "") + ph
+
+            sanitized = pattern.sub(_repl, sanitized)
+            count = replaced_count
         else:
             sanitized, count = pattern.subn(placeholder, sanitized)
         if count > 0:

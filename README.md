@@ -120,13 +120,13 @@ Developer Request (CLI: generate / debug / review)
 ## 5. Chi tiết module
 
 ### 5.1. Input Guard, Redaction & Audit (`guard`, `redact`, `audit`)
-- **`guard.check_input(text, max_tokens=2000)`:** Kiểm tra input rỗng, `max_tokens <= 0` và ước lượng token cho cả tiếng Việt lẫn tiếng Anh, trả về `GuardResult`.
+- **`guard.check_input(text, max_tokens=2000)`:** Kiểm tra input rỗng, `max_tokens <= 0` và ước lượng thô số token, trả về `GuardResult`.
 - **`redact.classify_and_redact(text)`:**
-  - **`BLOCKED` (dừng pipeline ngay, `sanitized_text=""`):** PEM private key, DB connection URI chứa credentials, AWS access key (`AKIA...`), nhãn `CONFIDENTIAL`/`TOP SECRET`, CCCD/CMND, số thẻ thanh toán 13–19 chữ số (viết liền hoặc có dấu cách/gạch).
-  - **`REDACTED` (che bằng placeholder):** Email (`[EMAIL_REDACTED]`), SĐT Việt Nam (`[PHONE_REDACTED]`, tránh bắt nhầm số thập phân như `0.123456789`), API key / Bearer token / `API_KEY=...` (`[API_KEY_REDACTED]`), mật khẩu JSON/env (`[PASSWORD_REDACTED]`), IP nội bộ (`[INTERNAL_IP_REDACTED]`).
+  - **`BLOCKED` (dừng pipeline ngay, `sanitized_text=""`):** PEM private key, DB connection URI chứa credentials, AWS access key (`AKIA...`), nhãn `CONFIDENTIAL`/`TOP SECRET`, CCCD/CMND, số thẻ thanh toán 16 chữ số có dấu cách/gạch hoặc dãy 13-19 chữ số viết liền vượt qua kiểm tra Luhn (tránh báo nhầm timestamp hay mã đơn hàng).
+  - **`REDACTED` (che bằng placeholder):** Email (`[EMAIL_REDACTED]`), SĐT Việt Nam (`[PHONE_REDACTED]`, tránh bắt nhầm số thập phân như `0.123456789`), API key / Bearer token / `API_KEY=...` (`[API_KEY_REDACTED]`, bỏ qua giá trị thuần số như `max_token=4096`), mật khẩu JSON/env (`[PASSWORD_REDACTED]`), IP nội bộ hợp lệ với octet 0-255 không có số 0 đứng đầu (`[INTERNAL_IP_REDACTED]`, tránh bắt nhầm số tiền như `10.000.000.000`).
   - **`SAFE`:** Văn bản sạch, giữ nguyên sang bước tạo prompt.
   - Đã kiểm chứng `10/10` mẫu mock S4 tại `samples/s4_samples.json` và tự xuất bằng chứng ra `reports/redaction_report.json`.
-- **`audit.record_audit(event, reports_dir="reports")`:** Ghi JSONL vào `reports/audit_log.jsonl` và tổng hợp `reports/audit_summary.json`. Tự động loại bỏ đệ quy các khóa cấm (`raw_text`, `original_text`, `text`, `secret`, `password`, `token`, `api_key`), hỗ trợ khóa không phải chuỗi, và quét redact mọi giá trị chuỗi để không làm rò secret vào log.
+- **`audit.record_audit(event, reports_dir="reports")`:** Ghi JSONL vào `reports/audit_log.jsonl` và tổng hợp `reports/audit_summary.json`. Tự động loại bỏ đệ quy các khóa cấm (`raw_text`, `original_text`, `text`, `secret`, `password`, `token`, `api_key`), hỗ trợ khóa không phải chuỗi, và quét redact các giá trị chuỗi (giữ nguyên metadata `blocked_reasons` và `findings`).
 
 ### 5.2. Model Runner và cấu hình LLM API (`runner`)
 

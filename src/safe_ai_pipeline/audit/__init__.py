@@ -1,4 +1,4 @@
-"""Bước 8: Audit Log & AI Attribution — lưu vết chạy an toàn, không ghi text gốc/raw_text (S3)."""
+"""Bước 8: Audit Log & AI Attribution - lưu vết chạy an toàn, không ghi text gốc/raw_text (S3)."""
 
 from datetime import datetime, timezone
 import json
@@ -7,7 +7,7 @@ from typing import Any
 
 from safe_ai_pipeline.redact import classify_and_redact
 
-# Các khóa nhạy cảm tuyệt đối không được ghi vào audit log
+# Các khóa nhạy cảm không được ghi vào audit log
 _FORBIDDEN_KEYS = frozenset(
     {
         "raw_text",
