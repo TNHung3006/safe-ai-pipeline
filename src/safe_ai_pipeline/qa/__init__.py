@@ -9,12 +9,15 @@ Quyết định: đúng 100% ca là ACCEPT; đúng từ 50% là FIX; còn lại 
 
 import ast
 from dataclasses import asdict, dataclass, field
+import importlib
 import json
 import os
 from pathlib import Path
+import re
 import subprocess
 import sys
 import tempfile
+import types
 from typing import Literal
 
 from safe_ai_pipeline.qa.oracle import CASES, expected
@@ -22,10 +25,18 @@ from safe_ai_pipeline.qa.oracle import CASES, expected
 Decision = Literal["ACCEPT", "FIX", "REJECT"]
 RUN_TIMEOUT_S = 10
 FIX_THRESHOLD = 0.5
-_ALLOWED_IMPORTS = {"math", "datetime", "decimal", "fractions", "typing", "dataclasses", "functools", "re"}
-_BLOCKED_CALLS = {"eval", "exec", "compile", "open", "__import__", "input", "breakpoint", "globals", "locals",
+# Chỉ các module không có thuộc tính dẫn tới sys, os hay builtins. typing, dataclasses, fractions, re thì có
+# (ví dụ dataclasses.sys.modules["os"]), nên bị loại; typing chỉ được dùng qua `from typing import <tên kiểu>`.
+_ALLOWED_IMPORTS = {"math", "datetime", "decimal", "functools"}
+_TYPING_NAMES = {"Any", "Optional", "Union", "Literal", "Final", "Tuple", "List", "Dict"}
+_BLOCKED_NAMES = {"eval", "exec", "compile", "open", "__import__", "input", "breakpoint", "globals", "locals",
                   "vars", "getattr", "setattr", "delattr"}
 _ALLOWED_DUNDER = {"__name__"}  # cho phép khối if __name__ == "__main__": (harness đặt __name__ khác "__main__")
+# Thuộc tính của frame, code object, generator, coroutine, traceback (gi_frame.f_builtins dẫn thẳng tới builtins)
+_FRAME_ATTR = re.compile(r"^(f|gi|cr|ag|tb|co)_")
+# Tên thuộc tính trỏ tới một module con của các module được phép
+_MODULE_ATTRS = {a for m in _ALLOWED_IMPORTS for a, v in vars(importlib.import_module(m)).items()
+                 if isinstance(v, types.ModuleType)}
 _HARNESS = Path(__file__).with_name("_harness.py")
 
 
@@ -56,22 +67,38 @@ def check_code_safety(code: str) -> str | None:
         return f"syntax error in code: line {e.lineno}"
     for node in ast.walk(tree):
         if isinstance(node, ast.Import):
-            names = [a.name.split(".")[0] for a in node.names]
+            bad = [a.name for a in node.names if a.name not in _ALLOWED_IMPORTS]
+            if bad:
+                return f"import not allowed: {', '.join(bad)}"
         elif isinstance(node, ast.ImportFrom):
-            names = [(node.module or "").split(".")[0]]
-        else:
-            names = []
-        bad = [n for n in names if n not in _ALLOWED_IMPORTS]
-        if bad:
-            return f"import not allowed: {', '.join(bad)}"
+            reason = _check_import_from(node)
+            if reason:
+                return reason
         # Chặn cả tham chiếu (f = open; f(...)), không chỉ lời gọi trực tiếp
-        if isinstance(node, ast.Name) and node.id in _BLOCKED_CALLS:
-            return f"call not allowed: {node.id}"
-        if isinstance(node, ast.Name) and node.id.startswith("__") and node.id not in _ALLOWED_DUNDER:
-            return f"dunder name not allowed: {node.id}"
-        if isinstance(node, ast.Attribute) and node.attr.startswith("__"):
-            return f"dunder attribute not allowed: {node.attr}"
+        elif isinstance(node, ast.Name):
+            if node.id in _BLOCKED_NAMES:
+                return f"call not allowed: {node.id}"
+            if node.id.startswith("__") and node.id not in _ALLOWED_DUNDER:
+                return f"dunder name not allowed: {node.id}"
+        elif isinstance(node, ast.Attribute):
+            if node.attr.startswith("__"):
+                return f"dunder attribute not allowed: {node.attr}"
+            if node.attr in _BLOCKED_NAMES or node.attr in _MODULE_ATTRS or _FRAME_ATTR.match(node.attr):
+                return f"attribute not allowed: {node.attr}"
     return None
+
+
+def _check_import_from(node: ast.ImportFrom) -> str | None:
+    module = node.module or ""
+    names = [a.name for a in node.names]
+    if node.level or module not in _ALLOWED_IMPORTS | {"typing"}:
+        return f"import not allowed: {module or '.'}"
+    if module == "typing":
+        bad = [n for n in names if n not in _TYPING_NAMES]
+    else:
+        mod = importlib.import_module(module)
+        bad = [n for n in names if n == "*" or n.startswith("_") or isinstance(getattr(mod, n, None), types.ModuleType)]
+    return f"import not allowed: {module}.{bad[0]}" if bad else None
 
 
 def run_cases(code: str) -> tuple[list[dict] | None, str | None]:
