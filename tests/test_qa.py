@@ -1,8 +1,10 @@
 """Bước 7: QA/QC gate với test oracle chiết khấu."""
 
+import os
+
 import pytest
 
-from safe_ai_pipeline.qa import check_code_safety, evaluate
+from safe_ai_pipeline.qa import check_code_safety, evaluate, run_cases
 from safe_ai_pipeline.qa.oracle import CASES, reference_discount
 
 GOOD = '''HOLIDAYS = {(1, 1), (30, 4), (1, 5), (2, 9)}
@@ -67,6 +69,18 @@ def test_float_result_is_not_accepted():
     ("f = open\ndef calculate_discount(v, d):\n    return f('x')\n", "call not allowed: open"),
     ("g = __import__\n", "call not allowed: __import__"),
     ("def calculate_discount(v, d):\n    return __builtins__['open']('x')\n", "dunder name not allowed: __builtins__"),
+    # Đường tới os qua thuộc tính của module được import
+    ("import dataclasses\ndef calculate_discount(v, d):\n    return dataclasses.sys.modules['os'].getcwd()\n",
+     "import not allowed: dataclasses"),
+    ("import typing\n", "import not allowed: typing"),
+    ("from typing import sys\n", "import not allowed: typing.sys"),
+    ("from typing import get_type_hints\n", "import not allowed: typing.get_type_hints"),
+    ("from re import enum\n", "import not allowed: re"),
+    ("from math import *\n", "import not allowed: math.*"),
+    ("from . import x\n", "import not allowed: ."),
+    # Đường tới builtins qua frame của generator, không cần import
+    ("def calculate_discount(v, d):\n    return (x for x in []).gi_frame.f_builtins\n", "attribute not allowed: f_builtins"),
+    ("def calculate_discount(v, d):\n    return v.exec('x')\n", "attribute not allowed: exec"),
 ])
 def test_unsafe_or_broken_code_is_not_run(code, reason):
     assert check_code_safety(code) == reason
@@ -94,3 +108,26 @@ def test_code_that_exits_early_is_rejected_not_crashing():
 def test_main_guard_is_allowed_and_not_executed():
     code = GOOD + "\nif __name__ == \"__main__\":\n    print(calculate_discount(1, \"01/01/2027\"))\n"
     assert evaluate("generate", {"task": "generate", "code": code}).decision == "ACCEPT"
+
+
+def test_allowed_imports_still_run():
+    code = ("import math\nfrom datetime import datetime\nfrom decimal import Decimal, ROUND_FLOOR\n"
+            "from typing import Optional\n" + GOOD.replace("def calculate_discount(order_value, order_date):",
+                                                         "def calculate_discount(order_value: int, order_date: str) -> Optional[int]:"))
+    assert check_code_safety(code) is None
+    assert evaluate("generate", {"task": "generate", "code": code}).decision == "ACCEPT"
+
+
+POSIX_USER = os.name != "nt" and os.geteuid() != 0
+
+
+@pytest.mark.skipif(not POSIX_USER, reason="giới hạn resource chỉ có trên Linux/macOS, root không bị giới hạn")
+def test_harness_limits_hold_even_if_static_check_is_bypassed():
+    # run_cases không qua kiểm tĩnh: giả lập code đã lọt qua bước 1
+    escape = "import dataclasses\nos = dataclasses.sys.modules['os']\n"
+    spawn = escape + "def calculate_discount(v, d):\n    return os.system('exit 3')\n"
+    results, reason = run_cases(spawn)
+    assert reason is None and results[0]["got"] != 3 << 8  # không tạo được tiến trình con
+    write = escape + "def calculate_discount(v, d):\n    return os.write(os.open('f', os.O_WRONLY | os.O_CREAT), b'x')\n"
+    results, reason = run_cases(write)
+    assert reason is None and results[0]["got"] == "OSError"  # không ghi được tệp
