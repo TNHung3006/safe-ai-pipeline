@@ -5,7 +5,7 @@ from pathlib import Path
 
 from safe_ai_pipeline.audit import generate_redaction_report, record_audit
 
-SAMPLES_FILE = Path(__file__).resolve().parents[1] / "samples" / "s4_redaction_samples.json"
+SAMPLES_FILE = Path(__file__).resolve().parents[1] / "samples" / "s4_samples.json"
 
 
 def test_record_audit_writes_jsonl_and_strips_sensitive_text(tmp_path):

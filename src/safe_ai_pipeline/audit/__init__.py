@@ -102,7 +102,7 @@ def record_audit(event: dict, reports_dir: str = "reports") -> str:
 
 
 def generate_redaction_report(
-    samples_path: str = "samples/s4_redaction_samples.json",
+    samples_path: str = "samples/s4_samples.json",
     reports_dir: str = "reports",
 ) -> str:
     """Chạy classify_and_redact trên bộ 10 mẫu mock S4 và tự xuất reports/redaction_report.json."""
