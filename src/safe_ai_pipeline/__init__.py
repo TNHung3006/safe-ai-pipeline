@@ -1,6 +1,7 @@
 """Entry point CLI cho Safe AI Coding Assistant Pipeline."""
 
 import argparse
+import os
 import sys
 
 
@@ -9,14 +10,26 @@ def _models(value: str) -> list[str]:
 
 
 def _print_result(res: dict) -> None:
-    red = (res.get("redaction") or {}).get("status", "-")
-    if res["stopped_at"]:
-        print(f"{res['scenario'] or res['task']}\t{red}\tstopped_at={res['stopped_at']}\tmodel_calls=0")
+    """In từng bước của pipeline, mỗi dòng một bước."""
+    g = res["guard"]
+    print(f"== {res['scenario'] or res['task']}\ttask={res['task']}")
+    print(f"guard\t{'ok' if g['ok'] else 'stop'}\ttokens={g['token_count']}/{g['max_tokens']}"
+          + (f"\t{g['reason']}" if g["reason"] else ""))
+    if res["stopped_at"] == "guard":
+        print("result\tstopped_at=guard\tmodel_calls=0")
         return
+    red = res["redaction"]
+    found = ",".join(f"{f['kind']}x{f['count']}" for f in red["findings"]) or "-"
+    print(f"redact\t{red['status']}\t{found}")
+    if res["stopped_at"] == "redact":
+        print("result\tstopped_at=redact\tmodel_calls=0")
+        return
+    print(f"prompt\t{res['prompt']['template_id']} v{res['prompt']['version']}")
     for run in res["runs"]:
-        v, q = run["validation"], run["qa"]
-        print(f"{res['scenario'] or res['task']}\t{red}\t{run['model']}\tjson={'ok' if v['ok'] else 'fail'}"
-              f"\tattempts={v['attempts']}\tqa={q['passed']}/{q['total']}\t{q['decision']}")
+        v, q, m = run["validation"], run["qa"], run["model_info"]
+        first = ",".join(v["first_error_types"]) or "-"
+        print(f"model\t{run['model']}\t{m['latency_ms'] / 1000:.1f}s\tjson={'ok' if v['ok'] else 'fail'}"
+              f"\tattempts={v['attempts']}\tfirst_errors={first}\tqa={q['passed']}/{q['total']}\t{q['decision']}")
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -85,7 +98,7 @@ def main(argv: list[str] | None = None) -> int:
             _print_result(res)
         written = reports.write_prompt_reports(results, args.reports_dir, command)
     for path in written:
-        print(f"report\t{path}")
+        print(f"report\t{os.path.relpath(path)}")
     return 0
 
 
