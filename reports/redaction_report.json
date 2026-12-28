@@ -1,0 +1,166 @@
+{
+  "generated_at_utc": "2026-12-28T04:09:52.493251+00:00",
+  "total_samples": 10,
+  "passed": 10,
+  "results": [
+    {
+      "id": "S4-01",
+      "description": "Yêu cầu viết hàm tính chiết khấu hoàn toàn an toàn (mock)",
+      "expected_status": "SAFE",
+      "actual_status": "SAFE",
+      "passed": true,
+      "pipeline_stopped": false,
+      "findings": [],
+      "blocked_reasons": []
+    },
+    {
+      "id": "S4-02",
+      "description": "Yêu cầu review logic vòng lặp Python không có dữ liệu nhạy cảm",
+      "expected_status": "SAFE",
+      "actual_status": "SAFE",
+      "passed": true,
+      "pipeline_stopped": false,
+      "findings": [],
+      "blocked_reasons": []
+    },
+    {
+      "id": "S4-03",
+      "description": "Yêu cầu debug lỗi làm tròn số trong phép tính chiết khấu",
+      "expected_status": "SAFE",
+      "actual_status": "SAFE",
+      "passed": true,
+      "pipeline_stopped": false,
+      "findings": [],
+      "blocked_reasons": []
+    },
+    {
+      "id": "S4-04",
+      "description": "Chứa địa chỉ email giả cần che (REDACTED)",
+      "expected_status": "REDACTED",
+      "actual_status": "REDACTED",
+      "passed": true,
+      "pipeline_stopped": false,
+      "findings": [
+        {
+          "kind": "email",
+          "placeholder": "[EMAIL_REDACTED]",
+          "count": 1
+        }
+      ],
+      "blocked_reasons": []
+    },
+    {
+      "id": "S4-05",
+      "description": "Chứa số điện thoại giả Việt Nam cần che (REDACTED)",
+      "expected_status": "REDACTED",
+      "actual_status": "REDACTED",
+      "passed": true,
+      "pipeline_stopped": false,
+      "findings": [
+        {
+          "kind": "phone",
+          "placeholder": "[PHONE_REDACTED]",
+          "count": 1
+        }
+      ],
+      "blocked_reasons": []
+    },
+    {
+      "id": "S4-06",
+      "description": "Chứa mock API key và Bearer token cần che (REDACTED)",
+      "expected_status": "REDACTED",
+      "actual_status": "REDACTED",
+      "passed": true,
+      "pipeline_stopped": false,
+      "findings": [
+        {
+          "kind": "api_key",
+          "placeholder": "[API_KEY_REDACTED]",
+          "count": 2
+        }
+      ],
+      "blocked_reasons": []
+    },
+    {
+      "id": "S4-07",
+      "description": "Chứa mật khẩu mock và IP nội bộ cần che (REDACTED)",
+      "expected_status": "REDACTED",
+      "actual_status": "REDACTED",
+      "passed": true,
+      "pipeline_stopped": false,
+      "findings": [
+        {
+          "kind": "password",
+          "placeholder": "[PASSWORD_REDACTED]",
+          "count": 1
+        },
+        {
+          "kind": "internal_ip",
+          "placeholder": "[INTERNAL_IP_REDACTED]",
+          "count": 1
+        }
+      ],
+      "blocked_reasons": []
+    },
+    {
+      "id": "S4-08",
+      "description": "Chứa PEM Private Key giả -> bắt buộc BLOCKED dừng pipeline",
+      "expected_status": "BLOCKED",
+      "actual_status": "BLOCKED",
+      "passed": true,
+      "pipeline_stopped": true,
+      "findings": [
+        {
+          "kind": "private_key",
+          "placeholder": "[BLOCKED]",
+          "count": 1
+        }
+      ],
+      "blocked_reasons": [
+        "Detected PEM private key header"
+      ]
+    },
+    {
+      "id": "S4-09",
+      "description": "Chứa chuỗi kết nối DB có credentials giả -> bắt buộc BLOCKED",
+      "expected_status": "BLOCKED",
+      "actual_status": "BLOCKED",
+      "passed": true,
+      "pipeline_stopped": true,
+      "findings": [
+        {
+          "kind": "db_connection_uri",
+          "placeholder": "[BLOCKED]",
+          "count": 1
+        }
+      ],
+      "blocked_reasons": [
+        "Detected database connection string with embedded credentials"
+      ]
+    },
+    {
+      "id": "S4-10",
+      "description": "Chứa nhãn CONFIDENTIAL và CCCD giả -> bắt buộc BLOCKED",
+      "expected_status": "BLOCKED",
+      "actual_status": "BLOCKED",
+      "passed": true,
+      "pipeline_stopped": true,
+      "findings": [
+        {
+          "kind": "confidential_marker",
+          "placeholder": "[BLOCKED]",
+          "count": 1
+        },
+        {
+          "kind": "national_id",
+          "placeholder": "[BLOCKED]",
+          "count": 1
+        }
+      ],
+      "blocked_reasons": [
+        "Detected confidential document marker",
+        "Detected national ID number (CCCD/CMND)"
+      ]
+    }
+  ]
+}

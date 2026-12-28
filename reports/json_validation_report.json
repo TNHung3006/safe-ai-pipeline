@@ -1,0 +1,189 @@
+{
+  "generated_at_utc": "2026-12-28T04:09:52+00:00",
+  "command": "safe-ai-pipeline demo --models cli_a:model-a,cli_b:model-b,groq:openai/gpt-oss-120b,groq:qwen/qwen3.8-27b",
+  "fixtures_detected": "6/6",
+  "fixtures": [
+    {
+      "fixture": "valid.json",
+      "expected_types": [],
+      "detected_types": [],
+      "errors": [],
+      "detected": true
+    },
+    {
+      "fixture": "syntax_error.txt",
+      "expected_types": [
+        "syntax"
+      ],
+      "detected_types": [
+        "syntax"
+      ],
+      "errors": [
+        "syntax: Expecting property name enclosed in double quotes at line 8 column 1"
+      ],
+      "detected": true
+    },
+    {
+      "fixture": "markdown_fence.txt",
+      "expected_types": [
+        "syntax"
+      ],
+      "detected_types": [
+        "syntax"
+      ],
+      "errors": [
+        "syntax: output wrapped in a markdown fence"
+      ],
+      "detected": true
+    },
+    {
+      "fixture": "missing_field.json",
+      "expected_types": [
+        "missing_field"
+      ],
+      "detected_types": [
+        "missing_field"
+      ],
+      "errors": [
+        "missing_field: / requires 'code'"
+      ],
+      "detected": true
+    },
+    {
+      "fixture": "enum_error.json",
+      "expected_types": [
+        "enum"
+      ],
+      "detected_types": [
+        "enum"
+      ],
+      "errors": [
+        "enum: /issues/0/severity must be one of ['LOW', 'MEDIUM', 'HIGH']"
+      ],
+      "detected": true
+    },
+    {
+      "fixture": "length_error.json",
+      "expected_types": [
+        "length"
+      ],
+      "detected_types": [
+        "length"
+      ],
+      "errors": [
+        "length: /summary violates maxLength=300"
+      ],
+      "detected": true
+    }
+  ],
+  "model_runs": [
+    {
+      "scenario": "safe_generate",
+      "model": "cli_a:model-a",
+      "ok": true,
+      "errors": [],
+      "error_types": [],
+      "attempts": 1,
+      "first_error_types": []
+    },
+    {
+      "scenario": "safe_generate",
+      "model": "cli_b:model-b",
+      "ok": true,
+      "errors": [],
+      "error_types": [],
+      "attempts": 1,
+      "first_error_types": []
+    },
+    {
+      "scenario": "safe_generate",
+      "model": "groq:openai/gpt-oss-120b",
+      "ok": true,
+      "errors": [],
+      "error_types": [],
+      "attempts": 1,
+      "first_error_types": []
+    },
+    {
+      "scenario": "safe_generate",
+      "model": "groq:qwen/qwen3.8-27b",
+      "ok": true,
+      "errors": [],
+      "error_types": [],
+      "attempts": 1,
+      "first_error_types": []
+    },
+    {
+      "scenario": "redacted_debug",
+      "model": "cli_a:model-a",
+      "ok": true,
+      "errors": [],
+      "error_types": [],
+      "attempts": 1,
+      "first_error_types": []
+    },
+    {
+      "scenario": "redacted_debug",
+      "model": "cli_b:model-b",
+      "ok": true,
+      "errors": [],
+      "error_types": [],
+      "attempts": 1,
+      "first_error_types": []
+    },
+    {
+      "scenario": "redacted_debug",
+      "model": "groq:openai/gpt-oss-120b",
+      "ok": true,
+      "errors": [],
+      "error_types": [],
+      "attempts": 1,
+      "first_error_types": []
+    },
+    {
+      "scenario": "redacted_debug",
+      "model": "groq:qwen/qwen3.8-27b",
+      "ok": true,
+      "errors": [],
+      "error_types": [],
+      "attempts": 1,
+      "first_error_types": []
+    },
+    {
+      "scenario": "safe_review",
+      "model": "cli_a:model-a",
+      "ok": true,
+      "errors": [],
+      "error_types": [],
+      "attempts": 1,
+      "first_error_types": []
+    },
+    {
+      "scenario": "safe_review",
+      "model": "cli_b:model-b",
+      "ok": true,
+      "errors": [],
+      "error_types": [],
+      "attempts": 1,
+      "first_error_types": []
+    },
+    {
+      "scenario": "safe_review",
+      "model": "groq:openai/gpt-oss-120b",
+      "ok": true,
+      "errors": [],
+      "error_types": [],
+      "attempts": 1,
+      "first_error_types": []
+    },
+    {
+      "scenario": "safe_review",
+      "model": "groq:qwen/qwen3.8-27b",
+      "ok": true,
+      "errors": [],
+      "error_types": [],
+      "attempts": 1,
+      "first_error_types": []
+    }
+  ]
+}
