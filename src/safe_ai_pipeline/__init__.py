@@ -61,12 +61,12 @@ def show_result(res: dict, source: str | None = None) -> None:
     print(f"  [3-4] Prompt       {res['prompt']['template_id']} v{res['prompt']['version']}")
     width = max(len(r["model"]) for r in res["runs"])
     print(f"  [5-7] Model, JSON Schema, QA")
-    print(f"        {'model'.ljust(width)}  {'thời gian':>9}  {'JSON':<26}  {'QA':>5}  quyết định")
+    print(f"        {'model'.ljust(width)}  {'thời gian':>9}  {'JSON':<31}  {'QA':>5}  quyết định")
     for run in res["runs"]:
         v, q, m = run["validation"], run["qa"], run["model_info"]
         note = f" ({q['failures'][0]})" if q["failures"] else ""
         latency = f"{m['latency_ms'] / 1000:.1f}s"
-        print(f"        {run['model'].ljust(width)}  {latency:>9}  {_json_cell(v):<26}  "
+        print(f"        {run['model'].ljust(width)}  {latency:>9}  {_json_cell(v):<31}  "
               f"{q['passed']:>2}/{q['total']:<2}  {q['decision']}{note}")
     print(f"  [8]   Audit        đã ghi {len(res['runs'])} bản ghi")
 
