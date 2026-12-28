@@ -1,0 +1,19 @@
+[project]
+name = "safe-ai-pipeline"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+authors = [
+    { name = "vpthinh19" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "pytest>=9.2.0",
+]
+
+[project.scripts]
+safe-ai-pipeline = "safe_ai_pipeline:main"
+
+[build-system]
+requires = ["uv_build>=0.14.0,<0.15.0"]
+build-backend = "uv_build"
